@@ -62,7 +62,7 @@ describe 'Items Requests' do
       end
 
       it 'displays failure alert' do
-        expect(response.body).to include 'Validation Failed'
+        expect(response.body).to include 'Validation failed.'
       end
 
       it 'does not create the item' do
@@ -103,7 +103,7 @@ describe 'Items Requests' do
       end
 
       it 'displays failure alert' do
-        expect(response.body).to include('Step Failed')
+        expect(response.body).to include('Step failed')
       end
 
       it 'does not update the item' do
@@ -145,7 +145,7 @@ describe 'Items Requests' do
       end
 
       it 'displays failure alert' do
-        expect(response.body).to include('Delete Failed')
+        expect(response.body).to include('Delete failed')
       end
 
       it 'does not delete the item' do

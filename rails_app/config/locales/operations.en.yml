@@ -1,10 +1,23 @@
 en:
   operations:
+    resource:
+      failure:
+        validation_failed: 'Validation failed.'
+    asset:
+      update:
+       failure:
+         invalid_file_extension: 'File has an invalid extension.'
     csv_import:
       process_files:
-        failures:
+        failure:
           unable_to_process_asset_csv: 'Unable to process Asset CSVs: %{exception_message}'
           empty_csv: 'CSV has no data.'
           missing_asset_csv: "Asset CSVs are missing: %{missing}."
           asset_csv_not_referenced: 'Asset CSV provided, %{file}, not referenced.'
           malformed_csv: '%{file} is malformed. %{exception_message}'
+    item:
+      failure:
+        missing_publishing_attributes: 'Required publishing attributes missing'
+        error_publishing_item: "Request to publishing endpoint failed: %{request_error}"
+        error_unpublishing_item: "Request to publishing endpoint failed: %{request_error}"
+

@@ -9,20 +9,18 @@ module Item
       UNPUBLISH = 'unpublish'
       PUBLISH = 'publish'
       REQUIRED_PUBLISH_ATTRIBUTES = %i[first_published_at last_published_at published].freeze
-      MISSING_PUBLISH_ATTRIBUTES = 'Required publishing attributes missing'
 
       # @param item [ItemChangeSet, ItemResource]
       def publish(item, endpoint = PublishingEndpoint.digital_collections)
-        return Failure(error: :error_publishing_item, message: MISSING_PUBLISH_ATTRIBUTES) unless publishable?(item)
+        return Failure(error: :missing_publishing_attributes) unless publishable?(item)
 
         connection(endpoint)
           .post(endpoint.webhook_path, { event: PUBLISH, data: { item: serialize(item) } })
         Success(item)
       rescue Faraday::ClientError, Faraday::ServerError => e # Raising error if publishing request failed
-        Failure(error: :error_publishing_item, message: "Request to publishing endpoint failed: #{error_message(e)}",
-                exception: e)
+        Failure(error: :error_publishing_item, request_error: error_message(e), exception: e)
       rescue StandardError => e
-        Failure(error: :error_publishing_item, exception: e)
+        Failure(error: :unexpected_publishing_error, exception: e)
       end
 
       # @param item [ItemChangeSet, ItemResource]
@@ -34,10 +32,9 @@ module Item
         # Not raising error when attempting to unpublish an item that hasn't been published.
         Success(item)
       rescue Faraday::ClientError, Faraday::ServerError => e
-        Failure(error: :error_unpublishing_item, message: "Request to publishing endpoint failed: #{error_message(e)}",
-                exception: e)
+        Failure(error: :error_unpublishing_item, request_error: error_message(e), exception: e)
       rescue StandardError => e
-        Failure(error: :error_unpublishing_item, exception: e)
+        Failure(error: :unexpected_publishing_error, exception: e)
       end
 
       private

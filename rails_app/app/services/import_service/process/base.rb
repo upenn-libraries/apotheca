@@ -160,10 +160,10 @@ module ImportService
       # @param error [String|Symbol] main error message
       # @param details [Array<String>] list of more detailed error messages
       # @param change_set [Valkyrie::ChangeSet] containing validation errors
-      # @param exception[Exception] exception
+      # @param exception [Exception] exception
       # @param prepend [String] message to prefix main error message
-      # @param _message [String, nil] in operation failure hash, is used as the default message if error is a symbol
-      def failure(error: nil, details: [], change_set: nil, exception: nil, prepend: nil, _message: nil)
+      # @param _args [Hash] options provided from operations (like `message`); ignoring for now
+      def failure(error: nil, details: [], change_set: nil, exception: nil, prepend: nil, **_args)
         error = error.to_s.humanize if error.is_a? Symbol
         error = "#{prepend}: #{error}" if prepend
         validation_errors = change_set.try(:errors).try(:full_messages)
