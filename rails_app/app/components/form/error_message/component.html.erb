@@ -1,6 +1,6 @@
 <%= render(Alert::Component.new(variant: :danger, **@options)) do %>
   <h4 data-controller="form--error-message--error-message">
-    <%= error.to_s.titleize %>
+    <%= message || error.to_s.titleize %>
     <br>
     <p class="fs-5 mt-2">
     <%= exception %>
