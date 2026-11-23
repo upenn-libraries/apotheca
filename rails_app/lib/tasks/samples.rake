@@ -16,12 +16,12 @@ namespace :apotheca do
         )
 
         # Create Asset
-        result = CreateAsset.new.call(created_by: fake_item.created_by, label: 'Front',
-                                      annotation: [{ text: 'Front of Card' }])
+        result = Asset::Create.call(created_by: fake_item.created_by, label: 'Front',
+                                    annotation: [{ text: 'Front of Card' }])
         asset_id = result.value!.id
 
         # Update Asset with preservation file
-        UpdateAsset.new.call(id: asset_id, updated_by: fake_item.created_by, file: uploaded_file)
+        Asset::Update.call(id: asset_id, updated_by: fake_item.created_by, file: uploaded_file)
 
         # Prepare Item metadata
         item_metadata = {
@@ -121,7 +121,7 @@ namespace :apotheca do
       }
 
       cleanup = lambda do |asset_ids, error_msg, step|
-        asset_ids.each { |a| PurgeAsset.new.call(id: a.id) }
+        asset_ids.each { |a| Asset::Purge.call(a.id) }
         puts 'Assets purged'
         puts "Something went wrong while #{step.to_s.humanize.downcase}: #{error_msg.to_s.humanize}."
         abort("Aborting import of item #{id} from #{deployed_env}.")
@@ -135,9 +135,11 @@ namespace :apotheca do
                            created_by: Settings.system_user }
         asset_id = nil
 
-        CreateAsset.new.call(**asset_metadata) do |result|
-          result.failure { |data| cleanup.call(item_metadata[:asset_ids], data[:error], :creating_an_asset) }
-          result.success { |item| asset_id = item.id }
+        case Asset::Create.call(**asset_metadata)
+        in Dry::Monads::Success[resource]
+          asset_id = resource.id
+        in Dry::Monads::Failure[error:]
+          cleanup.call(item_metadata[:asset_ids], error, :creating_an_asset)
         end
 
         # Push asset id to item asset_ids and arranged_asset_ids array
@@ -162,9 +164,11 @@ namespace :apotheca do
         uploaded_file = ActionDispatch::Http::UploadedFile.new(tempfile: tempfile, filename: asset_metadata[:filename])
 
         # Update asset with preservation file
-        UpdateAsset.new.call(id: asset_id, updated_by: item_metadata[:created_by], file: uploaded_file) do |result|
-          result.failure { |data| cleanup.call(item_metadata[:asset_ids], data[:error], :updating_an_asset) }
-          result.success { |updated_asset| "Asset #{updated_asset.id} updated with preservation file." }
+        case Asset::Update.call(id: asset_id, updated_by: item_metadata[:created_by], file: uploaded_file)
+        in Dry::Monads::Success[updated_asset]
+          puts "Asset #{updated_asset.id} updated with preservation file."
+        in Dry::Monads::Failure[error:]
+          cleanup.call(item_metadata[:asset_ids], error, :updating_an_asset)
         end
 
         # Close and delete temp file

@@ -44,14 +44,12 @@ class ItemsController < ResourcesController
   end
 
   def destroy
-    DeleteItem.new.call(id: params[:id], deleted_by: current_user.email) do |result|
-      result.success do
-        flash.notice = I18n.t('actions.item.delete.success')
-        redirect_to items_path
-      end
-      result.failure do |failure|
-        render_failure(failure, :show)
-      end
+    case Item::Delete.call(params[:id], current_user.email)
+    in Success
+      flash.notice = I18n.t('actions.item.delete.success')
+      redirect_to items_path
+    in Failure[failure]
+      render_failure(failure, :show)
     end
   end
 
@@ -83,14 +81,12 @@ class ItemsController < ResourcesController
   end
 
   def unpublish
-    UnpublishItem.new.call(id: params[:id], updated_by: current_user.email) do |result|
-      result.success do |resource|
-        flash.notice = I18n.t('actions.item.unpublish.success')
-        redirect_to item_path(resource)
-      end
-      result.failure do |failure|
-        render_failure(failure, :show)
-      end
+    case Item::Unpublish.call(params[:id], current_user.email)
+    in Success[resource]
+      flash.notice = I18n.t('actions.item.unpublish.success')
+      redirect_to item_path(resource)
+    in Failure[failure]
+      render_failure(failure, :show)
     end
   end
 

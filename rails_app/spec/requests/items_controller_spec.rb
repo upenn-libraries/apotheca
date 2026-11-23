@@ -54,7 +54,7 @@ describe 'Items Requests' do
       end
     end
 
-    context 'when an error is raised in CreateAsset transaction' do
+    context 'when an error is raised in Asset::Create operation' do
       before do
         # Don't include Title in request, validation will fail
         post items_path, params: { item: { human_readable_name: 'The Readable Name',
@@ -135,10 +135,10 @@ describe 'Items Requests' do
       end
     end
 
-    context 'when an error is raised in the DeleteItem transaction' do
+    context 'when an error is raised in the Item::Delete operation' do
       before do
-        step_double = instance_double(Steps::DeleteResource)
-        allow(Steps::DeleteResource).to receive(:new).and_return(step_double)
+        step_double = instance_double(Resource::Steps::DeleteResource)
+        allow(Resource::Steps::DeleteResource).to receive(:new).and_return(step_double)
         allow(step_double).to receive(:call) { Dry::Monads::Failure.new(error: :delete_failed) }
 
         delete item_path(item), params: { form: 'delete_item' }
@@ -241,7 +241,7 @@ describe 'Items Requests' do
       end
     end
 
-    context 'when an error is raised in the UnpublishItem transaction' do
+    context 'when an error is raised in the Item::Unpublish operation' do
       include_context 'with unsuccessful unpublish request'
 
       before { post unpublish_item_path(item), params: { form: 'unpublish_item' } }

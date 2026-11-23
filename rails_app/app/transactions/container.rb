@@ -79,10 +79,6 @@ class Container
       Steps::CreateChangeSet.new(AssetResource, AssetChangeSet)
     end
 
-    register 'add_technical_metadata' do
-      Steps::AddTechnicalMetadata.new
-    end
-
     register 'cleanup' do
       Around::AssetCleanup.new
     end
@@ -99,16 +95,8 @@ class Container
       Steps::DeletePreservationFiles.new
     end
 
-    register 'detach_from_item' do
-      Steps::DetachFromItem.new
-    end
-
     register 'add_preservation_events' do
       Steps::AddPreservationEvents.new
-    end
-
-    register 'virus_check' do
-      Steps::VirusCheck.new
     end
 
     register 'generate_derivatives' do
