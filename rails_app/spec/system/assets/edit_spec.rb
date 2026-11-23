@@ -27,7 +27,7 @@ describe 'Asset Edit Page' do
   it 'displays error message when preservation file has an unsupported file extension' do
     attach_file 'asset-file', Rails.root.join('spec/fixtures/imports/bulk_import_data.csv')
     click_button 'Save'
-    expect(page).to have_text('Invalid File Extension')
+    expect(page).to have_text('File has an invalid extension.')
   end
 
   it 'can update the asset' do

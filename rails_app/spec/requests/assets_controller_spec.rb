@@ -173,7 +173,7 @@ describe 'Asset Requests' do
       end
 
       it 'displays error' do
-        expect(response.body).to include 'Virus Detected'
+        expect(response.body).to include 'Virus detected'
       end
 
       it 'does not create an asset' do
@@ -238,7 +238,7 @@ describe 'Asset Requests' do
       end
 
       it 'displays error' do
-        expect(response.body).to include('Delete Failed')
+        expect(response.body).to include('Delete failed')
       end
 
       it 'does not delete asset' do
@@ -250,7 +250,7 @@ describe 'Asset Requests' do
       before { delete asset_path(item.asset_ids.first), params: { form: 'delete_asset' } }
 
       it 'displays error' do
-        expect(response.body).to include('Cannot Delete Thumbnail')
+        expect(response.body).to include('Cannot delete thumbnail')
       end
     end
   end

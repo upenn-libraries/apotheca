@@ -24,23 +24,17 @@ describe Item::Steps::PublishingRequests do
 
       it 'fails' do
         expect(result.failure?).to be true
-        expect(result.failure[:error]).to be :error_publishing_item
-      end
-
-      it 'includes error message in json response' do
-        expect(result.failure[:message]).to include described_class::MISSING_PUBLISH_ATTRIBUTES
+        expect(result.failure[:error]).to be :missing_publishing_attributes
       end
     end
 
     context 'with unsuccessful publish request' do
       include_context 'with unsuccessful publish request'
-      it 'fails' do
-        expect(result.failure?).to be true
-        expect(result.failure[:error]).to be :error_publishing_item
-      end
 
-      it 'includes error message in json response' do
-        expect(result.failure[:message]).to include 'Crazy Solr error'
+      it 'fails with expected message' do
+        expect(result.failure?).to be true
+        expect(result.failure).to include(error: :error_publishing_item,
+                                          request_error: 'Crazy Solr error')
       end
     end
 
@@ -49,7 +43,7 @@ describe Item::Steps::PublishingRequests do
 
       it 'fails' do
         expect(result.failure?).to be true
-        expect(result.failure[:error]).to be :error_publishing_item
+        expect(result.failure[:error]).to be :unexpected_publishing_error
       end
 
       it 'includes the exception' do
@@ -77,13 +71,10 @@ describe Item::Steps::PublishingRequests do
     context 'with unsuccessful unpublish request' do
       include_context 'with unsuccessful unpublish request'
 
-      it 'fails' do
+      it 'fails with expected message' do
         expect(result.failure?).to be true
-        expect(result.failure[:error]).to be :error_unpublishing_item
-      end
-
-      it 'includes error message in json response' do
-        expect(result.failure[:message]).to include 'Crazy Solr error'
+        expect(result.failure).to include(error: :error_unpublishing_item,
+                                          request_error: 'Crazy Solr error')
       end
     end
 
@@ -92,7 +83,7 @@ describe Item::Steps::PublishingRequests do
 
       it 'fails' do
         expect(result.failure?).to be true
-        expect(result.failure[:error]).to be :error_unpublishing_item
+        expect(result.failure[:error]).to be :unexpected_publishing_error
       end
 
       it 'includes the exception' do

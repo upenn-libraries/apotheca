@@ -15,3 +15,9 @@ en:
           missing_asset_csv: "Asset CSVs are missing: %{missing}."
           asset_csv_not_referenced: 'Asset CSV provided, %{file}, not referenced.'
           malformed_csv: '%{file} is malformed. %{exception_message}'
+    item:
+      failure:
+        missing_publishing_attributes: 'Required publishing attributes missing'
+        error_publishing_item: "Request to publishing endpoint failed: %{request_error}"
+        error_unpublishing_item: "Request to publishing endpoint failed: %{request_error}"
+
