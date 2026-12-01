@@ -15,6 +15,9 @@ en:
           missing_asset_csv: "Asset CSVs are missing: %{missing}."
           asset_csv_not_referenced: 'Asset CSV provided, %{file}, not referenced.'
           malformed_csv: '%{file} is malformed. %{exception_message}'
+      normalize:
+        failure:
+          invalid_asset_structure: 'arranged_filenames/unarranged_filenames cannot be used in conjunction with arranged/unarranged'
     item:
       failure:
         missing_publishing_attributes: 'Required publishing attributes missing'
