@@ -3,14 +3,14 @@
 describe Asset::Update do
   shared_examples_for 'does not enqueue jobs' do
     it 'does not enqueue any jobs' do
-      expect(GenerateDerivativesJob).not_to have_enqueued_sidekiq_job(any_args)
+      expect(RegenerateDerivativesJob).not_to have_enqueued_sidekiq_job(any_args)
       expect(PreservationBackupJob).not_to have_enqueued_sidekiq_job(any_args)
     end
   end
 
   shared_examples_for 'enqueues jobs' do
     it 'enqueues job to generate derivatives and preservation backup' do
-      expect(GenerateDerivativesJob).to have_enqueued_sidekiq_job(updated_asset.id.to_s, updated_asset.updated_by)
+      expect(RegenerateDerivativesJob).to have_enqueued_sidekiq_job(updated_asset.id.to_s, updated_asset.updated_by)
       expect(PreservationBackupJob).to have_enqueued_sidekiq_job(updated_asset.id.to_s, updated_asset.updated_by)
     end
   end
@@ -271,7 +271,7 @@ describe Asset::Update do
       end
 
       it 'enqueues derivative job' do
-        expect(GenerateDerivativesJob).to have_enqueued_sidekiq_job(updated_asset.id.to_s, updated_asset.updated_by)
+        expect(RegenerateDerivativesJob).to have_enqueued_sidekiq_job(updated_asset.id.to_s, updated_asset.updated_by)
       end
 
       it 'does not enqueue preservation backup' do
@@ -298,7 +298,7 @@ describe Asset::Update do
         end
 
         it 'does not enqueue job generate derivatives' do
-          expect(GenerateDerivativesJob).not_to have_enqueued_sidekiq_job(any_args)
+          expect(RegenerateDerivativesJob).not_to have_enqueued_sidekiq_job(any_args)
         end
 
         it 'enqueues job to run preservation backup' do

@@ -269,13 +269,13 @@ describe 'Asset Requests' do
       end
 
       it 'enqueues job' do
-        expect(GenerateDerivativesJob).to have_enqueued_sidekiq_job.with(item.asset_ids.first, any_args)
+        expect(RegenerateDerivativesJob).to have_enqueued_sidekiq_job.with(item.asset_ids.first, any_args)
       end
     end
 
     context 'when an error occurs while enqueueing the job' do
       before do
-        allow(GenerateDerivativesJob).to receive(:perform_async).and_return(nil)
+        allow(RegenerateDerivativesJob).to receive(:perform_async).and_return(nil)
         post regenerate_derivatives_asset_path(item.asset_ids.first), params: { form: 'regenerate_derivatives' }
       end
 
