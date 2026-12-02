@@ -33,13 +33,10 @@ describe Item::Unpublish do
     context 'with unsuccessful unpublish request' do
       include_context 'with unsuccessful unpublish request'
 
-      it 'fails' do
+      it 'fails with expected message' do
         expect(result.failure?).to be true
-        expect(result.failure[:error]).to be :error_unpublishing_item
-      end
-
-      it 'includes error message in json response' do
-        expect(result.failure[:exception].message).to include 'Crazy Solr error'
+        expect(result.failure).to include(error: :error_unpublishing_item,
+                                          message: 'Request to publishing endpoint failed: Crazy Solr error')
       end
     end
   end

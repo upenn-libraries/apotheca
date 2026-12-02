@@ -30,8 +30,12 @@ module Item
       Steps::SetThumbnail.new.call(*args)
     end
 
-    def unpublish(*args)
-      Steps::Unpublish.new.call(*args)
+    def send_unpublish_request(*args)
+      Steps::PublishingRequests.new.unpublish(*args)
+    end
+
+    def send_publish_request(*args)
+      Steps::PublishingRequests.new.publish(*args)
     end
   end
 end

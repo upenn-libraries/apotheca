@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-describe DeleteAsset do
-  let(:transaction) { described_class.new }
+describe Asset::Delete do
+  let(:operation) { described_class.new }
   let(:query_service) { Valkyrie::MetadataAdapter.find(:postgres_solr_persister).query_service }
 
   describe '#call' do
-    let(:result) { transaction.call(id: asset.id, deleted_by: 'initiator@example.com') }
+    let(:result) { operation.call(asset.id, 'initiator@example.com') }
 
     # Ensure we create item and run transaction before running any tests
     before do

@@ -89,8 +89,10 @@ describe Item::Publish do
 
       let(:item) { persist(:item_resource, :with_full_assets_all_arranged, :with_derivatives) }
 
-      it 'fails' do
+      it 'fails with expected message' do
         expect(result.failure?).to be true
+        expect(result.failure).to include(error: :error_publishing_item,
+                                          message: 'Request to publishing endpoint failed: Crazy Solr error')
         expect(result.failure[:error]).to be :error_publishing_item
       end
 
