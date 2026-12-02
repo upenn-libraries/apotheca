@@ -89,7 +89,7 @@ class AssetsController < ResourcesController
   def regenerate_derivatives
     authorize! :update, @asset
 
-    if GenerateDerivativesJob.perform_async(@asset.id.to_s, current_user.email)
+    if RegenerateDerivativesJob.perform_async(@asset.id.to_s, current_user.email)
       redirect_to asset_path(@asset), notice: I18n.t('actions.asset.regenerate_derivatives.success')
     else
       redirect_to asset_path(@asset), alert: I18n.t('actions.asset.regenerate_derivatives.failure')

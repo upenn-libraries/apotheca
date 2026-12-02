@@ -152,7 +152,7 @@ module Asset
       return if resource.derivatives.present? && resource.derivatives.none?(&:stale)
       return unless DerivativeService::Asset::Derivatives.generate_for?(resource.technical_metadata.mime_type)
 
-      GenerateDerivativesJob.perform_async(resource.id.to_s, resource.updated_by)
+      RegenerateDerivativesJob.perform_async(resource.id.to_s, resource.updated_by)
     end
 
     # Enqueue job to backup to S3 if backup is not present.
