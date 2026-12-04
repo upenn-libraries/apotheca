@@ -34,15 +34,25 @@ module Item
       Failure(error: :error_unpublishing_item, exception: e, change_set: change_set)
     end
 
-    def on_failure(failure)
-      return unless failure[:error].in?(:validation_failed, :error_saving_resource)
-
-      # republish item if saving or validation failed
-      Item::Publish.new.call(failure[:change_set].id.to_s, Settings.system_user)
-    end
-
     def record_event(resource)
       ResourceEvent.record_event_for(resource: resource, event_type: :unpublish_item, json: false)
+    end
+
+    private
+
+    # @param error [Symbol]
+    # @return [Boolean]
+    def error_after_unpublish?(error)
+      error.in?(%i[validation_failed error_saving_resource])
+    end
+
+    # @param failure [Dry::Monads::Result::Failure]
+    def on_failure(failure)
+      return super(failure) unless error_after_unpublish?(failure[:error])
+
+      Item::Publish.call(failure[:change_set].id.to_s, Settings.system_user)
+
+      super(failure)
     end
   end
 end
