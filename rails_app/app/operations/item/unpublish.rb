@@ -48,9 +48,7 @@ module Item
 
     # @param failure [Dry::Monads::Result::Failure]
     def on_failure(failure)
-      return super(failure) unless error_after_unpublish?(failure[:error])
-
-      Item::Publish.call(failure[:change_set].id.to_s, Settings.system_user)
+      Item::Publish.call(failure[:change_set].id.to_s, Settings.system_user) if error_after_unpublish?(failure[:error])
 
       super(failure)
     end
