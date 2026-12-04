@@ -51,5 +51,14 @@ describe CSVImport::Normalize do
         expect(result.success).to match({ publish: false })
       end
     end
+
+    context 'when published is not present' do
+      let(:data) { {} }
+
+      it 'does not add published value' do
+        expect(result.success?).to be true
+        expect(result.success).to match({})
+      end
+    end
   end
 end
