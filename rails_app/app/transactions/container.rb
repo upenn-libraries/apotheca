@@ -53,17 +53,6 @@ class Container
     register 'delete_derivatives' do
       Steps::DeleteDerivatives.new
     end
-
-    register 'generate_derivatives' do
-      Steps::GenerateDerivatives.new(DerivativeService::Item::Derivatives,
-                                     ItemResource::DERIVATIVE_TYPES)
-    end
-
-    register 'generate_iiif_manifests' do
-      Steps::GenerateDerivatives.new(DerivativeService::Item::Derivatives,
-                                     %i[iiif_manifest iiif_v3_manifest],
-                                     replace_all: false)
-    end
   end
 
   namespace 'asset_resource' do
@@ -97,11 +86,6 @@ class Container
 
     register 'add_preservation_events' do
       Steps::AddPreservationEvents.new
-    end
-
-    register 'generate_derivatives' do
-      Steps::GenerateDerivatives.new(DerivativeService::Asset::Derivatives,
-                                     AssetResource::DERIVATIVE_TYPES)
     end
   end
 end
