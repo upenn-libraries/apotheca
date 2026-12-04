@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module CSVImport
-  # Normalize and coerce CSV data before running validations. Will return failure when data cannot be normalized properly.
+  # Normalize and coerce CSV data before running validations. Returns failure when data cannot be normalized properly.
   class Normalize < Operation
     # @param data [Hash]
     def call(data)
