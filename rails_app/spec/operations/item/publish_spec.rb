@@ -87,22 +87,96 @@ describe Item::Publish do
     context 'when publishing endpoint responds with error' do
       include_context 'with unsuccessful publish request'
 
-      let(:item) { persist(:item_resource, :with_full_assets_all_arranged, :with_derivatives) }
+      context 'with unpublished item' do
+        let(:item) { persist(:item_resource, :with_full_assets_all_arranged) }
 
-      it 'fails with expected message' do
-        expect(result.failure?).to be true
-        expect(result.failure).to include(error: :error_publishing_item,
-                                          message: 'Request to publishing endpoint failed: Crazy Solr error')
-        expect(result.failure[:error]).to be :error_publishing_item
+        it 'fails with expected message' do
+          expect(result.failure?).to be true
+          expect(result.failure).to include(error: :error_publishing_item,
+                                            message: 'Request to publishing endpoint failed: Crazy Solr error')
+        end
+
+        it 'cleans up derivatives' do
+          allow(Valkyrie::StorageAdapter).to receive(:delete).and_call_original
+          result
+          derivative_count = ItemResource::DERIVATIVE_TYPES.count
+          expect(Valkyrie::StorageAdapter).to have_received(:delete).exactly(derivative_count).times
+        end
       end
 
-      it 'cleans up derivatives' do
-        result
-        expect(item.derivatives).to be_empty # stale item I think, no #reload
+      context 'with published item' do
+        let(:item) { persist(:item_resource, :with_full_assets_all_arranged, :with_derivatives, :published) }
+
+        it 'fails with expected message' do
+          expect(result.failure?).to be true
+          expect(result.failure).to include(error: :error_publishing_item,
+                                            message: 'Request to publishing endpoint failed: Crazy Solr error')
+        end
+
+        it 'does not clean up derivatives' do
+          allow(Valkyrie::StorageAdapter).to receive(:delete).and_call_original
+          result
+          expect(Valkyrie::StorageAdapter).not_to have_received(:delete)
+        end
+      end
+    end
+
+    context 'when an error occurs after a successful publish request' do
+      include_context 'with successful publish request'
+      let(:change_set) { ItemChangeSet.new(item) }
+
+      before do
+        allow(ItemChangeSet).to receive(:new).and_return(change_set)
+        allow(change_set).to receive(:valid?).and_return(false, true)
       end
 
-      it 'includes error message in json response' do
-        expect(result.failure[:exception].message).to include 'Crazy Solr error'
+      context 'with an unpublished item' do
+        let(:item) { persist(:item_resource, :with_full_assets_all_arranged) }
+
+        it 'fails with expected message' do
+          expect(result.failure?).to be true
+          expect(result.failure).to include(error: :validation_failed,
+                                            message: 'Validation failed.',
+                                            change_set: change_set)
+        end
+
+        it 'cleans up derivatives' do
+          allow(Valkyrie::StorageAdapter).to receive(:delete).and_call_original
+          result
+          derivative_count = ItemResource::DERIVATIVE_TYPES.count
+          expect(Valkyrie::StorageAdapter).to have_received(:delete).exactly(derivative_count).times
+        end
+
+        it 'rolls back the publish' do
+          allow(Item::Unpublish).to receive(:call).and_call_original
+          result
+          rollback = Query.postgres.find_by(id: item.id)
+          expect(Item::Unpublish).to have_received(:call).once
+          expect(rollback.published).to be false
+        end
+      end
+
+      context 'with a published item' do
+        let(:item) { persist(:item_resource, :with_full_assets_all_arranged, :with_derivatives, :published) }
+
+        it 'fails with expected message' do
+          expect(result.failure?).to be true
+          expect(result.failure).to include(error: :validation_failed,
+                                            message: 'Validation failed.',
+                                            change_set: change_set)
+        end
+
+        it 'does not delete derivatives' do
+          allow(Valkyrie::StorageAdapter).to receive(:delete).and_call_original
+          result
+          expect(Valkyrie::StorageAdapter).not_to have_received(:delete)
+        end
+
+        it 'does not roll back the publish' do
+          allow(Item::Unpublish).to receive(:call).and_call_original
+          result
+          expect(Item::Unpublish).not_to have_received(:call)
+        end
       end
     end
   end
