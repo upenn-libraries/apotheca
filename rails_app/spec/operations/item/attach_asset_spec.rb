@@ -52,5 +52,18 @@ describe Item::AttachAsset do
         expect(updated_item.thumbnail_asset_id).to eql item.thumbnail_asset_id
       end
     end
+
+    context 'with a failure' do
+      let(:item) { persist(:item_resource) }
+      let(:change_set) { ItemChangeSet.new(item) }
+
+      it 'purges the asset' do
+        allow(ItemChangeSet).to receive(:new).and_return(change_set)
+        allow(change_set).to receive(:valid?).and_return(false)
+        allow(Asset::Purge).to receive(:call).with(asset.id).and_call_original
+        result
+        expect(Asset::Purge).to have_received(:call).with(asset.id).once
+      end
+    end
   end
 end
