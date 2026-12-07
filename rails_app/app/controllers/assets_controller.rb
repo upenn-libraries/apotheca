@@ -103,18 +103,14 @@ class AssetsController < ResourcesController
   # an associated preservation file.
   def build_and_attach_asset
     # Create base asset.
-    result = Asset::Create.call(**asset_params, created_by: current_user.email)
+    result = Asset::Create.call(**asset_params, **file_params, created_by: current_user.email)
     return result if result.failure?
 
     # Attach Asset to Item.
-    attach_asset_result = Item::AttachAsset.call(id: @item.id, asset_id: update_result.value!.id,
-                                                 updated_by: current_user.email)
-    if attach_asset_result.failure?
-      Asset::Purge.call(result.value!.id)
-      return attach_asset_result
-    end
+    attach_result = Item::AttachAsset.call(id: @item.id, asset_id: result.value!.id, updated_by: current_user.email)
+    return attach_result if attach_result.failure?
 
-    update_result
+    result
   end
 
   def render_failure(failure, template)
