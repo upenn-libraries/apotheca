@@ -106,13 +106,6 @@ class AssetsController < ResourcesController
     result = Asset::Create.call(**asset_params, created_by: current_user.email)
     return result if result.failure?
 
-    # Add file to asset.
-    update_result = Asset::Update.call(id: result.value!.id, updated_by: current_user.email, **file_params)
-    if update_result.failure?
-      Asset::Purge.call(result.value!.id)
-      return update_result
-    end
-
     # Attach Asset to Item.
     attach_asset_result = Item::AttachAsset.call(id: @item.id, asset_id: update_result.value!.id,
                                                  updated_by: current_user.email)

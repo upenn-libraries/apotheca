@@ -6,7 +6,7 @@ module Asset
     # Creating, validating, and persisting a new AssetResource.
     #
     # @param attributes [Hash] attributes to use when creating AssetChangeSet
-    def call(attributes)
+    def call(file: nil, **attributes)
       change_set = step create_change_set(**attributes)
       step set_updated_by(change_set)
       step add_preservation_events(change_set)
@@ -15,7 +15,19 @@ module Asset
 
       record_event(resource)
 
+      resource = step add_file(id: resource.id, change_set: change_set, file: file) if file
+
       resource
+    end
+
+    # @param id [String] asset id
+    # @param file [WorkingStorage::File]
+    # @param change_set [AssetChangeSet]
+    def add_file(id:, file:, change_set:)
+      update_result = Update.new(:now).call(id: id, file: file, updated_by: change_set.updated_by,
+                                            **change_set.virtual_properties.compact)
+      Purge.call(id) if update_result.failure?
+      update_result
     end
 
     def record_event(resource)
