@@ -39,5 +39,32 @@ describe Item::Unpublish do
                                           message: 'Request to publishing endpoint failed: Crazy Solr error')
       end
     end
+
+    context 'when an error occurs after a successful unpublish request' do
+      include_context 'with successful unpublish request'
+      include_context 'with successful publish request'
+
+      let(:change_set) { ItemChangeSet.new(item) }
+
+      before do
+        allow(ItemChangeSet).to receive(:new).and_return(change_set)
+        allow(change_set).to receive(:valid?).and_return(false, true)
+      end
+
+      it 'fails with the expected message' do
+        expect(result.failure?).to be true
+        expect(result.failure).to include(error: :validation_failed,
+                                          message: 'Validation failed.',
+                                          change_set: change_set)
+      end
+
+      it 'republishes the item' do
+        allow(Item::Publish).to receive(:call).and_call_original
+        result
+        rollback = Query.postgres.find_by(id: item.id)
+        expect(Item::Publish).to have_received(:call).once
+        expect(rollback.published).to be true
+      end
+    end
   end
 end

@@ -53,5 +53,31 @@ module Item
       change_set.last_published_at = publishing_at
       change_set.published = true
     end
+
+    # @param change_set [ItemChangeSet]
+    def handle_failed_save(change_set)
+      delete_derivatives(change_set)
+      Item::Unpublish.call(change_set.id.to_s, Settings.system_user)
+    end
+
+    # @param change_set [ItemChangeSet]
+    # @return [Boolean]
+    def previously_published?(change_set)
+      item = change_set.resource
+      item.published && item.derivatives.present?
+    end
+
+    # @param failure [Dry::Monads::Result::Failure]
+    def on_failure(failure)
+      return super(failure) if previously_published?(failure[:change_set])
+
+      case failure[:error]
+      when :error_publishing_item
+        delete_derivatives(failure[:change_set])
+      when :error_saving_resource, :validation_failed
+        handle_failed_save(failure[:change_set])
+      end
+      super(failure)
+    end
   end
 end
