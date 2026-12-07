@@ -10,7 +10,7 @@ module CSVImport
       end
 
       rule(:unique_identifier) do
-        key.failure('already assigned to an item') if key? && find_item_by_unique_identifier(value)
+        key.failure('already assigned to an item') if key? && find_item(value)
         key.failure('is not minted') if key? && !ark_exists?(value)
       end
 
