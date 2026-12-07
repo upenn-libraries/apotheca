@@ -40,6 +40,7 @@ module Item
 
     private
 
+    # @param failure [Hash]
     def on_failure(failure)
       Asset::Purge.call(@asset_id)
       super(failure)

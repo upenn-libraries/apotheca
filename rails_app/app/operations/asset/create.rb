@@ -21,7 +21,7 @@ module Asset
     end
 
     # @param id [String] asset id
-    # @param file [WorkingStorage::File]
+    # @param file [ActionDispatch::Http::UploadedFile, WorkingStorage::File, nil]
     # @param change_set [AssetChangeSet]
     def add_file(id:, file:, change_set:)
       update_result = Update.new(:now).call(id: id, file: file, updated_by: change_set.updated_by,

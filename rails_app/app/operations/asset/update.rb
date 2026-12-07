@@ -12,7 +12,7 @@ module Asset
     #
     # @param id [String] UUID of Asset being updated
     # @param updated_by [String] email of user initiating the operation
-    # @param file [ActionDispatch::Http::UploadedFile, ImportService::S3Storage::File, nil]
+    # @param file [ActionDispatch::Http::UploadedFile, WorkingStorage::File, nil]
     # @param attributes [Hash] Asset attributes to set when updating
     def call(id:, updated_by:, file: nil, **attributes)
       resource = step find_asset(id)
