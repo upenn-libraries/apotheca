@@ -88,8 +88,18 @@ module CSVImport
         key.failure('is malformed') if bibnumber.present? && !MMSIDValidator::MMS_ID_VALIDITY_REGEX.match?(bibnumber)
       end
 
-      def find_item_by_unique_identifier(unique_identifier)
-        Query.postgres.custom_queries.find_by_unique_identifier(unique_identifier: unique_identifier)
+      # Find item by unique_identifier or uuid.
+      #
+      # @param id [String] unique_identifier or uuid
+      # @return [ItemResource] if found resource
+      # @return [nil] if not found
+      def find_item(id)
+        case Item::Find.call(id)
+        in Dry::Monads::Success[item]
+          item
+        in Dry::Monads::Failure
+          nil
+        end
       end
     end
   end
