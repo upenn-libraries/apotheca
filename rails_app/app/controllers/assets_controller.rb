@@ -108,7 +108,11 @@ class AssetsController < ResourcesController
 
     # Attach Asset to Item.
     attach_result = Item::AttachAsset.call(id: @item.id, asset_id: result.value!.id, updated_by: current_user.email)
-    return attach_result if attach_result.failure?
+
+    if attach_result.failure?
+      Asset::Purge(result.value!.id)
+      return attach_result
+    end
 
     result
   end
