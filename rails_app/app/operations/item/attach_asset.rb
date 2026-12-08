@@ -26,6 +26,7 @@ module Item
 
     # Adding asset_id to list of asset_ids within item.
     # @param change_set [ItemChangeSet]
+    # @param asset_id [String]
     def add_asset(change_set, asset_id)
       change_set.asset_ids = (change_set.asset_ids || []).append(asset_id)
 
