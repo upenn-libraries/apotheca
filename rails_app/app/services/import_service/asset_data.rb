@@ -31,7 +31,7 @@ module ImportService
       asset_attributes = resource_attributes.merge(additional_attrs)
                                             .merge(created_by: created_by || imported_by)
                                             .merge(expected_checksum: @expected_checksum)
-      Asset::Create.call(file: file, **asset_attributes)
+      Asset::Create.new(:now).call(file: file, **asset_attributes)
     end
 
     # Update an existing asset with new metadata or file information stored in this object. Asset is

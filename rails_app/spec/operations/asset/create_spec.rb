@@ -2,7 +2,8 @@
 
 describe Asset::Create do
   describe '#call' do
-    let(:operation) { described_class.new }
+    let(:derivative_generation) { :later }
+    let(:operation) { described_class.new(derivative_generation) }
     let(:asset) { result.value! }
 
     context 'when all required attributes present' do
@@ -60,6 +61,7 @@ describe Asset::Create do
     end
 
     context 'with a file' do
+      let(:derivative_generation) { :now }
       let(:file) do
         ActionDispatch::Http::UploadedFile.new(
           tempfile: File.open(file_fixture('files/trade_card/original/front.tif')),
@@ -67,16 +69,20 @@ describe Asset::Create do
         )
       end
       let(:result) do
-        operation.call(file: file, label: 'Front', created_by: 'initiator@example.com')
+        operation.call(file: file, label: 'Front', created_by: 'initiator@example.com', ocr_language: ['en'],
+                       ocr_strategy: 'printed', viewing_direction: 'left-to-right', expected_checksum: nil)
       end
 
-      it 'calls the update operation' do
-        double = Asset::Update.new(:now)
-        allow(Asset::Update).to receive(:new).and_return(double)
-        allow(double).to receive(:call).and_call_original
+      it 'calls the update operation with expected attributes' do
+        update_operation = Asset::Update.new(derivative_generation)
+        allow(Asset::Update).to receive(:new).with(derivative_generation).and_return(update_operation)
+        allow(update_operation).to receive(:call).and_call_original
         result
-        expect(double).to have_received(:call).with(file: file, id: result.value!.id,
-                                                    updated_by: 'initiator@example.com')
+        expect(update_operation).to have_received(:call).with(file: file, id: result.value!.id,
+                                                              updated_by: 'initiator@example.com',
+                                                              ocr_language: ['en'],
+                                                              ocr_strategy: 'printed',
+                                                              viewing_direction: 'left-to-right')
       end
 
       it 'is successful' do
