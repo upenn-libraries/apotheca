@@ -18,6 +18,9 @@ module Item
       end
     end
 
+    # Looks up an Item based on unique_identifier.
+    #
+    # @param id [String] unique_identifier
     def find_by_unique_identifier(id)
       if (item = Query.postgres.custom_queries.find_by_unique_identifier(unique_identifier: id))
         Success(item)
