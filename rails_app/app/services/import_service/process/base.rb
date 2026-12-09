@@ -134,14 +134,15 @@ module ImportService
 
       # Publishing an item.
       def publish_item(resource)
-        PublishItem.new.call(id: resource.id, updated_by: imported_by) do |publish_result|
-          publish_result.success { |published_item| Success(published_item) }
-          publish_result.failure do |failure_hash|
-            failure(
-              prepend: 'Item was successfully created/updated. Please retry publishing. Publishing failed with the following error',
-              **failure_hash
-            )
-          end
+        case Item::Publish.call(resource.id, imported_by)
+        in Success[published_item]
+          Success(published_item)
+        in Failure[error:, message:]
+          failure(
+            error: error,
+            prepend: 'Item was successfully created/updated. Please retry publishing. Publishing failed with the following error',
+            details: Array.wrap(message)
+          )
         end
       end
 
@@ -149,19 +150,20 @@ module ImportService
       #
       # @param [<Array<AssetResource>]
       def delete_assets(assets)
-        assets.each { |a| PurgeAsset.new.call(id: a.id) }
+        assets.each { |a| Asset::Purge.call(a.id) }
       end
 
       # Takes different failure params and returns a Failure object with three keys: error, details
       # and exception. The details array can contain some plain text formatting for display purposes. An
       # exception or change_set may not always be present.
       #
-      # @param [String|Symbol] error main error message
-      # @param [Array<String>] details list of more detailed error messages
-      # @param [Valkyrie::ChangeSet] change_set containing validation errors
-      # @param [Exception] exception
-      # @param [String] prepend message to prefix main error message
-      def failure(error: nil, details: [], change_set: nil, exception: nil, prepend: nil)
+      # @param error [String|Symbol] main error message
+      # @param details [Array<String>] list of more detailed error messages
+      # @param change_set [Valkyrie::ChangeSet] containing validation errors
+      # @param exception [Exception] exception
+      # @param prepend [String] message to prefix main error message
+      # @param _args [Hash] options provided from operations (like `message`); ignoring for now
+      def failure(error: nil, details: [], change_set: nil, exception: nil, prepend: nil, **_args)
         error = error.to_s.humanize if error.is_a? Symbol
         error = "#{prepend}: #{error}" if prepend
         validation_errors = change_set.try(:errors).try(:full_messages)

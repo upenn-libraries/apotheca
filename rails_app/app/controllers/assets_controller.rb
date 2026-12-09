@@ -2,6 +2,7 @@
 
 # actions for Assets
 class AssetsController < ResourcesController
+  include Dry::Monads[:result]
   class FileNotFound < StandardError; end
   class ItemNotFound < StandardError; end
   class UnsupportedFileType < StandardError; end
@@ -53,29 +54,24 @@ class AssetsController < ResourcesController
   def update
     authorize! :update, @asset
 
-    UpdateAsset.new.call(id: @asset.id, updated_by: current_user.email, **asset_params, **file_params) do |result|
-      result.success do |resource|
-        flash.notice = I18n.t('actions.asset.update.success')
-        redirect_to asset_path(resource)
-      end
-
-      result.failure do |failure|
-        render_failure(failure, :edit)
-      end
+    case Asset::Update.call(id: @asset.id, updated_by: current_user.email, **asset_params, **file_params)
+    in Success[resource]
+      flash.notice = I18n.t('actions.asset.update.success')
+      redirect_to asset_path(resource)
+    in Failure[failure]
+      render_failure(failure, :edit)
     end
   end
 
   def destroy
     authorize! :delete, @asset
 
-    DeleteAsset.new.call(id: @asset.id, deleted_by: current_user.email) do |result|
-      result.success do
-        flash.notice = I18n.t('actions.asset.delete.success')
-        redirect_to item_path @item, anchor: 'assets'
-      end
-      result.failure do |failure|
-        render_failure(failure, :show)
-      end
+    case Asset::Delete.call(@asset.id, current_user.email)
+    in Success[resource]
+      flash.notice = I18n.t('actions.asset.delete.success')
+      redirect_to item_path @item, anchor: 'assets'
+    in Failure[failure]
+      render_failure(failure, :show)
     end
   end
 
@@ -93,7 +89,7 @@ class AssetsController < ResourcesController
   def regenerate_derivatives
     authorize! :update, @asset
 
-    if GenerateDerivativesJob.perform_async(@asset.id.to_s, current_user.email)
+    if RegenerateDerivativesJob.perform_async(@asset.id.to_s, current_user.email)
       redirect_to asset_path(@asset), notice: I18n.t('actions.asset.regenerate_derivatives.success')
     else
       redirect_to asset_path(@asset), alert: I18n.t('actions.asset.regenerate_derivatives.failure')
@@ -107,25 +103,18 @@ class AssetsController < ResourcesController
   # an associated preservation file.
   def build_and_attach_asset
     # Create base asset.
-    result = CreateAsset.new.call(**asset_params, created_by: current_user.email)
+    result = Asset::Create.call(**asset_params, **file_params, created_by: current_user.email)
     return result if result.failure?
 
-    # Add file to asset.
-    update_result = UpdateAsset.new.call(id: result.value!.id, updated_by: current_user.email, **file_params)
-    if update_result.failure?
-      PurgeAsset.new.call(id: result.value!.id)
-      return update_result
+    # Attach Asset to Item.
+    attach_result = Item::AttachAsset.call(id: @item.id, asset_id: result.value!.id, updated_by: current_user.email)
+
+    if attach_result.failure?
+      Asset::Purge(result.value!.id)
+      return attach_result
     end
 
-    # Add Asset to Item.
-    add_asset_result = AttachAsset.new.call(id: @item.id, asset_id: update_result.value!.id,
-                                            updated_by: current_user.email)
-    if add_asset_result.failure?
-      PurgeAsset.new.call(id: result.value!.id)
-      return add_asset_result
-    end
-
-    update_result
+    result
   end
 
   def render_failure(failure, template)
@@ -155,10 +144,11 @@ class AssetsController < ResourcesController
 
   def asset_params
     params.require(:asset).permit(:label, annotations: [:text], transcriptions: %i[contents mime_type])
+          .to_h.symbolize_keys
   end
 
   def file_params
-    params.require(:asset).permit(:file).tap do |p|
+    params.require(:asset).permit(:file).to_h.symbolize_keys.tap do |p|
       p[:original_filename] = p[:file].original_filename if p[:file].is_a? ActionDispatch::Http::UploadedFile
     end
   end

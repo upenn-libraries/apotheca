@@ -140,12 +140,12 @@ describe ImportService::Process::Update do
       end
 
       it 'does not regenerates all asset derivatives' do
-        generate_all_derivatives = GenerateAllDerivatives.new
-        allow(GenerateAllDerivatives).to receive(:new).and_return(generate_all_derivatives)
-        allow(generate_all_derivatives).to receive(:call).with(any_args).and_call_original
+        regenerate_all_derivatives = Item::RegenerateAllDerivatives.new
+        allow(Item::RegenerateAllDerivatives).to receive(:new).and_return(regenerate_all_derivatives)
+        allow(regenerate_all_derivatives).to receive(:call).with(any_args).and_call_original
         result
-        expect(generate_all_derivatives).not_to have_received(:call).with(id: updated_item.id.to_s,
-                                                                          updated_by: 'importer@example.com')
+        expect(regenerate_all_derivatives).not_to have_received(:call).with(id: updated_item.id.to_s,
+                                                                            updated_by: 'importer@example.com')
       end
     end
 
@@ -231,7 +231,7 @@ describe ImportService::Process::Update do
     end
 
     context 'when updating existing assets and there\'s an error' do
-      # Triggering an error from the UpdateAsset transaction
+      # Triggering an error from the Asset::Update operation
       before do
         allow(
           process.asset_set.first
@@ -311,9 +311,9 @@ describe ImportService::Process::Update do
     context 'when updating an item with additional asset and there\'s an error' do
       # Returning a virus check failure when updating the newly created asset.
       before do
-        step_double = instance_double(Steps::VirusCheck)
-        allow(Steps::VirusCheck).to receive(:new).and_return(step_double)
-        allow(step_double).to receive(:call).with(hash_including(file: a_value)) do
+        step_double = instance_double(Asset::Steps::VirusCheck)
+        allow(Asset::Steps::VirusCheck).to receive(:new).and_return(step_double)
+        allow(step_double).to receive(:call).with(instance_of(AssetChangeSet), duck_type(:read)) do
           Dry::Monads::Failure.new(error: :virus_detected)
         end
       end
@@ -446,13 +446,13 @@ describe ImportService::Process::Update do
       end
 
       it 'regenerates all asset derivatives' do
-        generate_all_derivatives = GenerateAllDerivatives.new
-        allow(GenerateAllDerivatives).to receive(:new).and_return(generate_all_derivatives)
-        allow(generate_all_derivatives).to receive(:call).with(any_args).and_call_original
+        regenerate_all_derivatives = Item::RegenerateAllDerivatives.new
+        allow(Item::RegenerateAllDerivatives).to receive(:new).and_return(regenerate_all_derivatives)
+        allow(regenerate_all_derivatives).to receive(:call).with(any_args).and_call_original
         result
-        expect(generate_all_derivatives).to have_received(:call).with(id: updated_item.id.to_s,
-                                                                      updated_by: 'importer@example.com',
-                                                                      republish: false)
+        expect(regenerate_all_derivatives).to have_received(:call).with(id: updated_item.id.to_s,
+                                                                        updated_by: 'importer@example.com',
+                                                                        republish: false)
       end
     end
 
@@ -465,9 +465,9 @@ describe ImportService::Process::Update do
       end
 
       before do
-        generate_derivatives = instance_double(GenerateDerivatives)
-        allow(GenerateDerivatives).to receive(:new).and_return(generate_derivatives)
-        allow(generate_derivatives).to receive(:call).and_return(
+        regenerate_derivatives = instance_double(Asset::RegenerateDerivatives)
+        allow(Asset::RegenerateDerivatives).to receive(:new).and_return(regenerate_derivatives)
+        allow(regenerate_derivatives).to receive(:call).and_return(
           Dry::Monads::Failure.new(error: :error_generating_derivatives, exception: StandardError.new('Random Error'))
         )
       end

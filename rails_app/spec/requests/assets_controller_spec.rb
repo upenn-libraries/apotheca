@@ -94,12 +94,12 @@ describe 'Asset Requests' do
       end
     end
 
-    context 'when an error is raised in CreateAsset transaction' do
+    context 'when an error is raised in Asset::Create operation' do
       before do
         # Returning a virus check failure when creating the asset.
-        transaction_double = instance_double(CreateAsset)
-        allow(CreateAsset).to receive(:new).and_return(transaction_double)
-        allow(transaction_double).to receive(:call).with(any_args) do
+        operation_double = instance_double(Asset::Create)
+        allow(Asset::Create).to receive(:new).and_return(operation_double)
+        allow(operation_double).to receive(:call).with(any_args) do
           Dry::Monads::Failure.new(error: :create_failed)
         end
 
@@ -162,18 +162,18 @@ describe 'Asset Requests' do
       end
     end
 
-    context 'when an error is raised in UpdateAsset transaction' do
+    context 'when an error is raised in Asset::Update operation' do
       before do
         # Returning a virus check failure when creating the asset.
-        step_double = instance_double(Steps::VirusCheck)
-        allow(Steps::VirusCheck).to receive(:new).and_return(step_double)
-        allow(step_double).to receive(:call).with(anything) { Dry::Monads::Failure.new(error: :virus_detected) }
+        step_double = instance_double(Asset::Steps::VirusCheck)
+        allow(Asset::Steps::VirusCheck).to receive(:new).and_return(step_double)
+        allow(step_double).to receive(:call).with(any_args) { Dry::Monads::Failure.new(error: :virus_detected) }
 
         patch asset_path(item.asset_ids.first), params: { asset: { file: file } }
       end
 
       it 'displays error' do
-        expect(response.body).to include 'Virus Detected'
+        expect(response.body).to include 'Virus detected'
       end
 
       it 'does not create an asset' do
@@ -228,17 +228,17 @@ describe 'Asset Requests' do
       end
     end
 
-    context 'when an error is raised in the DeleteAsset transaction' do
+    context 'when an error is raised in the DeleteAsset operation' do
       before do
-        step_double = instance_double(Steps::DeleteResource)
-        allow(Steps::DeleteResource).to receive(:new).and_return(step_double)
+        step_double = instance_double(Resource::Steps::DeleteResource)
+        allow(Resource::Steps::DeleteResource).to receive(:new).and_return(step_double)
         allow(step_double).to receive(:call) { Dry::Monads::Failure.new(error: :delete_failed) }
 
         delete asset_path(item.asset_ids.last), params: { form: 'delete_asset' }
       end
 
       it 'displays error' do
-        expect(response.body).to include('Delete Failed')
+        expect(response.body).to include('Delete failed')
       end
 
       it 'does not delete asset' do
@@ -250,7 +250,7 @@ describe 'Asset Requests' do
       before { delete asset_path(item.asset_ids.first), params: { form: 'delete_asset' } }
 
       it 'displays error' do
-        expect(response.body).to include('Cannot Delete Thumbnail')
+        expect(response.body).to include('Cannot delete thumbnail')
       end
     end
   end
@@ -269,13 +269,13 @@ describe 'Asset Requests' do
       end
 
       it 'enqueues job' do
-        expect(GenerateDerivativesJob).to have_enqueued_sidekiq_job.with(item.asset_ids.first, any_args)
+        expect(RegenerateDerivativesJob).to have_enqueued_sidekiq_job.with(item.asset_ids.first, any_args)
       end
     end
 
     context 'when an error occurs while enqueueing the job' do
       before do
-        allow(GenerateDerivativesJob).to receive(:perform_async).and_return(nil)
+        allow(RegenerateDerivativesJob).to receive(:perform_async).and_return(nil)
         post regenerate_derivatives_asset_path(item.asset_ids.first), params: { form: 'regenerate_derivatives' }
       end
 

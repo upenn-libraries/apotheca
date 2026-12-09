@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require_relative 'transaction_job'
-
 describe UpdateArkMetadataJob do
   let(:item) { persist(:item_resource, :with_bibnumber) }
 
@@ -11,7 +9,7 @@ describe UpdateArkMetadataJob do
     let(:xml) { File.read(file_fixture('alma/marc_xml/manuscript-1.xml')) }
   end
 
-  it_behaves_like 'TransactionJob' do
+  it_behaves_like 'OperationJob' do
     let(:args) { [item.id.to_s] }
   end
 end

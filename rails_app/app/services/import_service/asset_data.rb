@@ -28,22 +28,10 @@ module ImportService
     # created without a file and then the asset is updated to add in the file. If an error occurs
     # while creating or updating the asset, any necessary clean up is done and then failure is returned.
     def create_asset(imported_by:, created_by: nil, **additional_attrs)
-      CreateAsset.new.call(**resource_attributes, **additional_attrs, created_by: created_by || imported_by) do |result|
-        result.success do |a|
-          update_transaction.call(
-            id: a.id, file: file, expected_checksum: @expected_checksum, updated_by: imported_by,
-            ocr_strategy: additional_attrs[:ocr_strategy], ocr_language: additional_attrs[:ocr_language],
-            viewing_direction: additional_attrs[:viewing_direction]
-          ).tap do |update_result|
-            # Delete asset if update failed, then return update_result value
-            PurgeAsset.new.call(id: a.id) if update_result.failure?
-          end
-        end
-
-        result.failure do |failure_hash|
-          Failure(failure_hash)
-        end
-      end
+      asset_attributes = resource_attributes.merge(additional_attrs)
+                                            .merge(created_by: created_by || imported_by)
+                                            .merge(expected_checksum: @expected_checksum)
+      Asset::Create.new(:now).call(file: file, **asset_attributes)
     end
 
     # Update an existing asset with new metadata or file information stored in this object. Asset is
@@ -56,7 +44,7 @@ module ImportService
 
       return Success(asset) if attributes.empty? # Don't process an update if not necessary.
 
-      update_transaction.call(
+      update_operation.call(
         id: asset.id,
         updated_by: imported_by,
         optimistic_lock_token: asset.optimistic_lock_token,
@@ -67,7 +55,7 @@ module ImportService
 
     private
 
-    # Returns attributes hash to be used in the update transaction. Only returns attributes that have changed.
+    # Returns attributes hash to be used in the update operation. Only returns attributes that have changed.
     def update_attrs(asset)
       attributes = {}
 
@@ -84,11 +72,11 @@ module ImportService
       attributes
     end
 
-    def update_transaction
-      UpdateAsset.new.with_step_args(generate_derivatives: [{ skip: false }])
+    def update_operation
+      Asset::Update.new(:now)
     end
 
-    # Make hash representation to send to the resource transactions.
+    # Make hash representation to send to the resource operations.
     #
     # @return [Hash]
     def resource_attributes

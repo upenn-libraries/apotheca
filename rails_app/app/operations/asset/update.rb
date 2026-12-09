@@ -12,7 +12,7 @@ module Asset
     #
     # @param id [String] UUID of Asset being updated
     # @param updated_by [String] email of user initiating the operation
-    # @param file [ActionDispatch::Http::UploadedFile, ImportService::S3Storage::File, nil]
+    # @param file [ActionDispatch::Http::UploadedFile, WorkingStorage::File, nil]
     # @param attributes [Hash] Asset attributes to set when updating
     def call(id:, updated_by:, file: nil, **attributes)
       resource = step find_asset(id)
@@ -152,7 +152,7 @@ module Asset
       return if resource.derivatives.present? && resource.derivatives.none?(&:stale)
       return unless DerivativeService::Asset::Derivatives.generate_for?(resource.technical_metadata.mime_type)
 
-      GenerateDerivativesJob.perform_async(resource.id.to_s, resource.updated_by)
+      RegenerateDerivativesJob.perform_async(resource.id.to_s, resource.updated_by)
     end
 
     # Enqueue job to backup to S3 if backup is not present.
@@ -182,6 +182,8 @@ module Asset
       # Only delete derivatives if originally no derivatives were present. We don't want to delete the derivatives if
       # they were already present because external systems depend on them.
       delete_derivatives(change_set) if change_set && change_set.resource&.derivatives.blank?
+
+      super(failure)
     end
 
     private
