@@ -94,12 +94,7 @@ module CSVImport
       # @return [ItemResource] if found resource
       # @return [nil] if not found
       def find_item(id)
-        case Item::Find.call(id)
-        in Dry::Monads::Success[item]
-          item
-        in Dry::Monads::Failure
-          nil
-        end
+        Item::Find.call(id).value_or(nil)
       end
     end
   end
