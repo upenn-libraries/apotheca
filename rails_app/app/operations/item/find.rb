@@ -7,7 +7,7 @@ module Item
 
     # Find Item.
     #
-    # @param id [String|Valkyrie::ID] item uuid or unique_identifier
+    # @param id [String, Valkyrie::ID] item uuid or unique_identifier
     def call(id)
       id = id.to_s if id.is_a?(Valkyrie::ID)
 
