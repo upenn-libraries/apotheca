@@ -28,19 +28,10 @@ module ImportService
     # created without a file and then the asset is updated to add in the file. If an error occurs
     # while creating or updating the asset, any necessary clean up is done and then failure is returned.
     def create_asset(imported_by:, created_by: nil, **additional_attrs)
-      case Asset::Create.call(**resource_attributes, **additional_attrs, created_by: created_by || imported_by)
-      in Success[asset]
-        update_operation.call(
-          id: asset.id, file: file, expected_checksum: @expected_checksum, updated_by: imported_by,
-          ocr_strategy: additional_attrs[:ocr_strategy], ocr_language: additional_attrs[:ocr_language],
-          viewing_direction: additional_attrs[:viewing_direction]
-        ).tap do |update_result|
-          # Delete asset if update failed, then return update_result value
-          Asset::Purge.call(asset.id) if update_result.failure?
-        end
-      in Failure[failure]
-        Failure(failure)
-      end
+      asset_attributes = resource_attributes.merge(additional_attrs)
+                                            .merge(created_by: created_by || imported_by)
+                                            .merge(expected_checksum: @expected_checksum)
+      Asset::Create.new(:now).call(file: file, **asset_attributes)
     end
 
     # Update an existing asset with new metadata or file information stored in this object. Asset is
