@@ -3,15 +3,15 @@
 module CSVImport
   class PreProcess < Operation
 
+    # TODO: need to preserve optimistic_lock_token when doing item or asset updates
     def call(data)
       item = step fetch_item(data)
       alma_metadata = step fetch_alma_metadata(data)
 
-      # add_ocr_attributes(data, alma_metadata, item)
-      data = step add_ocr_attributes(data, alma_metadata, item) # add ocr_metadata, ocr: { ocr_strategy, viewing_direction, language }
+      data = step add_ocr_attributes(data, alma_metadata, item)
       # todo: figure out if we have to regenerate all assets here?
 
-      data = step locate_files(data) # locate files in storage
+      data = step add_filepaths(data) 
 
       data = step merge_current_assets(data, item)
 
@@ -25,7 +25,7 @@ module CSVImport
     end
 
     def fetch_item(data)
-      #todo
+      Item::Find.call(data[:unique_identifier] || data[:uuid])
     end
 
     ### Fetching files from storage.
@@ -43,46 +43,12 @@ module CSVImport
       end
     end
 
-    def add_ocr_attributes(data, alma_metadata, item)
-      ocr_attributes = OCRAttributes.new(data, alma_metadata, item)
-
-      return Success(data) unless ocr_attributes.printed?
-
-      data[:ocr] = {
-        ocr_strategy: ocr_attributes.ocr_strategy,
-        languages: ocr_attributes.languages,
-        viewing_direction: ocr_attributes.viewing_direction,
-      }
-
-      Success(data)
+    def add_ocr_attributes(...)
+      Steps::AddOCRAttributes.call(...)
     end
 
-    def find_files(data)
-      FindFiles.new(storage, paths).add_filepaths(data)
-    end
-
-    # Find each file in storage if storage data is provided. Adds filepath information to data hash if file is found in storage.
-    def locate_files(data)
-      storage = WorkingStorage.find(data.dig(:assets, :storage))
-      paths = Array.wrap(data.dig(:assets,:path))
-
-      return Success(data) if storage.nil? || paths.blank?
-
-      searcher = storage.paths(paths)
-
-      [:arranged, :unarranged].each do |key|
-        data[:assets][key].each do |asset|
-          next unless asset[:filename]
-
-          asset[:path] = searcher.find(asset[:filename])
-        end
-      end
-
-      Success(data)
-    rescue WorkingStorage::Paths::DuplicateFile => e
-      Failure(error: :duplicate_files_found, exception: e) # todo: error message from exception contains filepath information
-    rescue StandardError => e
-      Failure(error: :unexpected_error_locating_file)
+    def add_filepaths(data)
+      Steps::AddFilepaths.call(data)
     end
 
     ### Merge current assets
@@ -95,14 +61,19 @@ module CSVImport
       current_assets = item.assets
 
       [:arranged, :unarranged].each do |key|
-        data[:assets][key].each do |a|
+        data[:assets][key].map do |a|
+
+          
           asset = current_assets.find { |f| f[:original_filename] == a[:filename] }
           next unless asset
+
+          MergeAsset.new(asset_data, asset).merge # add seperate class, return { id: ''}
+
 
           a[:id] = id
 
           # go through all attributes and remove any attributes values that have not changed
-          a.delete(:file) if a.key?(:file) && (asset.technical_metadata.sha256 == storage.checksum_sha256(a[:file]))
+          a.delete(:path) if a.key?(:path) && (asset.technical_metadata.sha256 == storage.checksum_sha256(a[:file]))
           # TODO: need to do label, annotation, transcription and label
 
         end
