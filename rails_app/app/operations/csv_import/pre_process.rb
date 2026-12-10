@@ -11,11 +11,11 @@ module CSVImport
       data = step add_ocr_attributes(data, alma_metadata, item)
       # todo: figure out if we have to regenerate all assets here?
 
-      data = step add_filepaths(data) 
+      data = step add_filepaths(data)
 
       data = step merge_current_assets(data, item)
 
-      data = step validate_assets(data) # check that all files needed are present in storage
+      data = step validate_assets(data, item) # check that all files needed are present in storage
 
       # todo: if create, every file must be present
       # todo: if update and assets are provided, every present asset must be provided
@@ -63,7 +63,7 @@ module CSVImport
       [:arranged, :unarranged].each do |key|
         data[:assets][key].map do |a|
 
-          
+
           asset = current_assets.find { |f| f[:original_filename] == a[:filename] }
           next unless asset
 
@@ -80,9 +80,8 @@ module CSVImport
       end
     end
 
-    def validate_assets(data)
-      # if asset does not have an id, then it has to have a file defined
-      # if assets are defined thumbnail must be present in assets
+    def validate_assets(data, item)
+      Steps::ValidateAssets.call(data, item)
     end
   end
 end
