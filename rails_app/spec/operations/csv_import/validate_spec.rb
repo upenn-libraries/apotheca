@@ -11,6 +11,14 @@ describe CSVImport::Validate do
         raise 'action must be set with `let(:action)`' unless defined? action
       end
 
+      context 'when there are no validation errors' do
+        let(:data) { build(:normalized_csv_data, action) }
+
+        it 'returns success' do
+          expect(result.success?).to be true
+        end
+      end
+
       context 'with blank imported_by' do
         let(:data) { build(:normalized_csv_data, action, imported_by: nil) }
 
@@ -36,11 +44,11 @@ describe CSVImport::Validate do
       end
 
       context 'with invalid metadata fields' do
-        let(:data) { build(:normalized_csv_data, action, metadata: { notes: [{ value: 'important' }] }) }
+        let(:data) { build(:normalized_csv_data, action, metadata: { notesX: [{ value: 'important' }] }) }
 
         it 'return failure' do
           expect(result.failure?).to be true
-          expect(result.failure[:details]).to contain_exactly('metadata.notes[1].value is an invalid field')
+          expect(result.failure[:details]).to contain_exactly('metadata.notesX[1].value is an invalid field')
         end
       end
 
@@ -189,6 +197,21 @@ describe CSVImport::Validate do
           expect(result.failure[:details]).to contain_exactly('assets.path is required')
         end
       end
+
+      context 'when assets nor metadata are provided' do
+        let(:data) { build(:normalized_csv_data, :create, thumbnail: 'sample.tif').except(:assets, :metadata) }
+
+        it 'returns failure' do
+          expect(result.failure?).to be true
+          expect(result.failure[:details]).to contain_exactly(
+            'metadata missing required fields (bibnumber or title)',
+            'assets.storage is required',
+            'assets.path is required',
+            'arranged assets are required',
+            'thumbnail does not exist'
+          )
+        end
+      end
     end
 
     context 'when updating item' do
@@ -223,7 +246,7 @@ describe CSVImport::Validate do
         end
       end
 
-      context 'when uuid and unique_identifier is missing' do
+      context 'when uuid and unique_identifier are missing' do
         let(:data) { build(:normalized_csv_data, :update, uuid: nil, unique_identifier: nil) }
 
         it 'returns failure' do

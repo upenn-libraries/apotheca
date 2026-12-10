@@ -15,7 +15,7 @@ module CSVImport
       end
 
       rule(:metadata) do
-        unless value.dig(:title, 0, :value).present? || value.dig(:bibnumber, 0, :value).present?
+        unless value&.dig(:title, 0, :value).present? || value&.dig(:bibnumber, 0, :value).present?
           key.failure('missing required fields (bibnumber or title)')
         end
       end
@@ -33,7 +33,7 @@ module CSVImport
       end
 
       rule(:thumbnail) do
-        key.failure('does not exist') if key? && !values[:assets][:arranged].find { |a| a[:filename] == value }
+        key.failure('does not exist') if key? && !values.dig(:assets, :arranged)&.find { |a| a[:filename] == value }
       end
 
       # Queries EZID to check if a given ark already exists.
