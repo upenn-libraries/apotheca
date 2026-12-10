@@ -8,7 +8,7 @@ describe CSVImport::Validate do
 
     shared_examples 'shared_validations' do
       before do
-        raise 'resource must be set with `let(:action)`' unless defined? action
+        raise 'action must be set with `let(:action)`' unless defined? action
       end
 
       context 'with blank imported_by' do
@@ -206,7 +206,7 @@ describe CSVImport::Validate do
       end
 
       context 'when unique_identifier is invalid' do
-        let(:data) { build(:normalized_csv_data, :update, unique_identifier: 'invalid') }
+        let(:data) { build(:normalized_csv_data, :update, uuid: nil, unique_identifier: 'invalid') }
 
         it 'returns failure' do
           expect(result.failure?).to be true
@@ -220,6 +220,15 @@ describe CSVImport::Validate do
         it 'returns failure' do
           expect(result.failure?).to be true
           expect(result.failure[:details]).to contain_exactly('uuid is invalid')
+        end
+      end
+
+      context 'when uuid and unique_identifier is missing' do
+        let(:data) { build(:normalized_csv_data, :update, uuid: nil, unique_identifier: nil) }
+
+        it 'returns failure' do
+          expect(result.failure?).to be true
+          expect(result.failure[:details]).to contain_exactly('uuid or unique_identifier must be provided')
         end
       end
     end

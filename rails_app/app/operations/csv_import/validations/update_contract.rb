@@ -18,6 +18,8 @@ module CSVImport
           key(:unique_identifier).failure('is invalid') unless find_item_by_unique_identifier(unique_identifier)
         elsif uuid.present?
           key(:uuid).failure('is invalid') unless find_item_by_uuid(uuid)
+        else
+          base.failure('uuid or unique_identifier must be provided')
         end
       end
 
