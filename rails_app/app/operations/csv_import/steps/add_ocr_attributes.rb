@@ -4,6 +4,8 @@ module CSVImport
   module Steps
     # Extracting OCR attributes and adding it to the data hash.
     class AddOCRAttributes
+      include Dry::Monads[:result]
+
       # TODO: documentation
       def call(data, alma_metadata, item)
         ocr_attributes = OCRAttributes.new(data, alma_metadata, item)
