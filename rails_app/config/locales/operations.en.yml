@@ -20,6 +20,7 @@ en:
           invalid_asset_structure: 'arranged_filenames/unarranged_filenames cannot be used in conjunction with arranged/unarranged'
     item:
       failure:
+        resource_not_found: 'Item not found.'
         missing_publishing_attributes: 'Required publishing attributes missing'
         error_publishing_item: "Request to publishing endpoint failed: %{request_error}"
         error_unpublishing_item: "Request to publishing endpoint failed: %{request_error}"
