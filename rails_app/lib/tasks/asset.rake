@@ -14,7 +14,7 @@ namespace :apotheca do
 
       # Enqueue job to regenerate derivatives for all video assets
       video_assets.each do |asset|
-        GenerateDerivativesJob.perform_async(asset.id.to_s, Settings.system_user)
+        RegenerateDerivativesJob.perform_async(asset.id.to_s, Settings.system_user)
       end
     end
   end

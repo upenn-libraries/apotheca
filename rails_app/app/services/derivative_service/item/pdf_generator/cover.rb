@@ -123,7 +123,7 @@ module DerivativeService
 
         # @return [String (frozen)]
         def digital_collections_url
-          PublishingService::Endpoint.digital_collections.item_url(item.id)
+          PublishingEndpoint.digital_collections.item_url(item.id)
         end
 
         # @return [File]

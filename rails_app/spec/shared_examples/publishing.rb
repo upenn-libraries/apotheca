@@ -4,7 +4,7 @@
 
 # Shared context that provides successful publish request.
 shared_context 'with successful publish request' do
-  let(:publishing_endpoint) { PublishingService::Endpoint.digital_collections }
+  let(:publishing_endpoint) { PublishingEndpoint.digital_collections }
 
   before do
     stub_request(:post, publishing_endpoint.webhook_url)
@@ -19,7 +19,7 @@ end
 
 # Shared context that provides unsuccessful publish request.
 shared_context 'with unsuccessful publish request' do
-  let(:publishing_endpoint) { PublishingService::Endpoint.digital_collections }
+  let(:publishing_endpoint) { PublishingEndpoint.digital_collections }
 
   before do
     stub_request(:post, publishing_endpoint.webhook_url)
@@ -37,7 +37,7 @@ shared_context 'with unsuccessful publish request' do
 end
 
 shared_context 'with successful unpublish request' do
-  let(:publishing_endpoint) { PublishingService::Endpoint.digital_collections }
+  let(:publishing_endpoint) { PublishingEndpoint.digital_collections }
 
   before do
     raise 'item must be set with `let(:item)`' unless defined? item
@@ -52,7 +52,7 @@ shared_context 'with successful unpublish request' do
 end
 
 shared_context 'with unsuccessful unpublish request' do
-  let(:publishing_endpoint) { PublishingService::Endpoint.digital_collections }
+  let(:publishing_endpoint) { PublishingEndpoint.digital_collections }
 
   before do
     raise 'item must be set with `let(:item)`' unless defined? item

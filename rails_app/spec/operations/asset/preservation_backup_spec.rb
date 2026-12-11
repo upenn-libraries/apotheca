@@ -40,7 +40,7 @@ describe Asset::PreservationBackup do
       let(:asset) { persist(:asset_resource, :with_image_file) }
 
       before do
-        step_double = instance_double(Steps::Validate)
+        step_double = instance_double(Resource::Steps::Validate)
         allow(Resource::Steps::Validate).to receive(:new).and_return(step_double)
         allow(step_double).to receive(:call) do |change_set|
           Dry::Monads::Failure.new(error: :step_failed, change_set: change_set)
