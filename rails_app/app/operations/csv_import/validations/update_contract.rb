@@ -15,18 +15,12 @@ module CSVImport
         if uuid.present? && unique_identifier.present?
           base.failure('uuid and unique_identifier cannot both be provided')
         elsif unique_identifier.present?
-          key(:unique_identifier).failure('is invalid') unless find_item_by_unique_identifier(unique_identifier)
+          key(:unique_identifier).failure('is invalid') unless find_item(unique_identifier)
         elsif uuid.present?
-          key(:uuid).failure('is invalid') unless find_item_by_uuid(uuid)
+          key(:uuid).failure('is invalid') unless find_item(uuid)
         else
           base.failure('uuid or unique_identifier must be provided')
         end
-      end
-
-      def find_item_by_uuid(uuid)
-        Query.postgres.find_by(id: uuid)
-      rescue Valkyrie::Persistence::ObjectNotFoundError
-        false
       end
     end
   end
