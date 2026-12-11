@@ -4,10 +4,12 @@ module CSVImport
   module Steps
     # Validates asset paths and thumbnails
     class ValidateAssets
+      include Dry::Monads[:result]
       # @param data [Hash]
       # @param item [ItemResource]
       def call(data, item)
-        return Failure(error: :file_not_found) if file_not_found?(data)
+        missing_files = missing_files(data)
+        return Failure(error: :file_not_found, filenames: missing_files) if missing_files.present?
         return Failure(error: :thumbnail_not_found) if thumbnail_not_found?(data, item)
 
         Success(data)
@@ -20,14 +22,17 @@ module CSVImport
       def thumbnail_not_found?(data, item)
         thumbnail = data[:thumbnail]
         return false if thumbnail.blank?
-        return false if item.presenter.assets.any { |a| thumbnail == a[:original_filename] }
+        return false if item && item.presenter.assets.any? { |a| thumbnail == a[:original_filename] }
 
         data[:assets][:arranged].none? { |a| thumbnail == a[:filename] }
       end
 
       # @param data [Hash]
-      def file_not_found?(data)
-        %i[arranged unarranged].each { |key| data[:assets][key].any? { |a| a.id.blank? && a[:path].blank? } }
+      # @return [Array<String>]
+      def missing_files(data)
+        data.fetch(:assets, {}).slice(:arranged, :unarranged).flat_map do |_k, assets|
+          assets.filter_map { |asset| asset[:filename] if asset[:id].blank? && asset[:path].blank? }
+        end
       end
     end
   end
