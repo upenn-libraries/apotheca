@@ -112,9 +112,11 @@ module ImportService
 
       # Regenerating all derivatives for item.
       def generate_all_derivatives
-        GenerateAllDerivatives.new.call(id: item.id.to_s, updated_by: imported_by, republish: false) do |result|
-          result.success { |updated_item| Success(updated_item) }
-          result.failure { |failure_hash| failure(**failure_hash) }
+        case Item::RegenerateAllDerivatives.call(id: item.id.to_s, updated_by: imported_by, republish: false)
+        in Dry::Monads::Success[updated_item]
+          Success(updated_item)
+        in Dry::Monads::Failure[failure_hash]
+          failure(**failure_hash)
         end
       end
 

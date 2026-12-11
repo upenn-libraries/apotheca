@@ -18,9 +18,9 @@ module Item
           .post(endpoint.webhook_path, { event: PUBLISH, data: { item: serialize(item) } })
         Success(item)
       rescue Faraday::ClientError, Faraday::ServerError => e # Raising error if publishing request failed
-        Failure(error: :error_publishing_item, request_error: error_message(e), exception: e)
+        Failure(error: :error_publishing_item, request_error: error_message(e), exception: e, change_set: item)
       rescue StandardError => e
-        Failure(error: :unexpected_publishing_error, exception: e)
+        Failure(error: :unexpected_publishing_error, exception: e, change_set: item)
       end
 
       # @param item [ItemChangeSet, ItemResource]
@@ -32,9 +32,9 @@ module Item
         # Not raising error when attempting to unpublish an item that hasn't been published.
         Success(item)
       rescue Faraday::ClientError, Faraday::ServerError => e
-        Failure(error: :error_unpublishing_item, request_error: error_message(e), exception: e)
+        Failure(error: :error_unpublishing_item, request_error: error_message(e), exception: e, change_set: item)
       rescue StandardError => e
-        Failure(error: :unexpected_publishing_error, exception: e)
+        Failure(error: :unexpected_publishing_error, exception: e, change_set: item)
       end
 
       private

@@ -89,7 +89,7 @@ class AssetsController < ResourcesController
   def regenerate_derivatives
     authorize! :update, @asset
 
-    if GenerateDerivativesJob.perform_async(@asset.id.to_s, current_user.email)
+    if RegenerateDerivativesJob.perform_async(@asset.id.to_s, current_user.email)
       redirect_to asset_path(@asset), notice: I18n.t('actions.asset.regenerate_derivatives.success')
     else
       redirect_to asset_path(@asset), alert: I18n.t('actions.asset.regenerate_derivatives.failure')
@@ -103,25 +103,18 @@ class AssetsController < ResourcesController
   # an associated preservation file.
   def build_and_attach_asset
     # Create base asset.
-    result = Asset::Create.call(**asset_params, created_by: current_user.email)
+    result = Asset::Create.call(**asset_params, **file_params, created_by: current_user.email)
     return result if result.failure?
 
-    # Add file to asset.
-    update_result = Asset::Update.call(id: result.value!.id, updated_by: current_user.email, **file_params)
-    if update_result.failure?
-      Asset::Purge.call(result.value!.id)
-      return update_result
-    end
-
     # Attach Asset to Item.
-    attach_asset_result = Item::AttachAsset.call(id: @item.id, asset_id: update_result.value!.id,
-                                                 updated_by: current_user.email)
-    if attach_asset_result.failure?
-      Asset::Purge.call(result.value!.id)
-      return attach_asset_result
+    attach_result = Item::AttachAsset.call(id: @item.id, asset_id: result.value!.id, updated_by: current_user.email)
+
+    if attach_result.failure?
+      Asset::Purge(result.value!.id)
+      return attach_result
     end
 
-    update_result
+    result
   end
 
   def render_failure(failure, template)
