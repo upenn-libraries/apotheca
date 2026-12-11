@@ -55,7 +55,7 @@ module CSVImport
 
         # Assets
         optional(:assets).hash do
-          optional(:storage).maybe(included_in?: WorkingStorage.all.keys)
+          optional(:storage).maybe(included_in?: WorkingStorage.all.map(&:name))
           optional(:path).value(array[:string])
           optional(:arranged).array(:hash) do
             optional(:filename).maybe(:string)

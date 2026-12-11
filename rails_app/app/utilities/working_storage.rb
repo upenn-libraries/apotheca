@@ -5,33 +5,39 @@
 class WorkingStorage
   REQUIRED_CONFIG_KEYS = %i[access_key_id secret_access_key region].freeze
 
-  attr_reader :name
+  attr_reader :name, :config
 
   delegate :client, to: :shrine
 
-  # Returns true if the given storage is configured.
-  def self.valid?(storage_name)
-    all.key?(storage_name) && REQUIRED_CONFIG_KEYS.all? { |k| all[storage_name][k].present? }
+  # Find WorkingStorage.
+  #
+  # @param name [String] storage name
+  def self.find(name)
+    all.find { |s| s.name.to_s == name }
   end
 
-  # Returns all configured working storage buckets.
+  # Returns all correctly configured WorkingStorage endpoints.
+  #
+  # @return [Array<WorkingStorage>]
   def self.all
-    Settings.working_storage.to_h.with_indifferent_access
+    Settings.working_storage.filter_map do |name, config|
+      next unless REQUIRED_CONFIG_KEYS.all? { |k| config[k].present? }
+
+      new(name: name, **config)
+    end
   end
 
   # Initialize working storage from configuration.
-  def initialize(storage_name)
-    @name = storage_name
-  end
-
-  def config
-    @config ||= self.class.all[name].to_h.deep_symbolize_keys
+  #
+  # @param name [Symbol, String] name of storage
+  # @param config [Hash] S3 storage configuration options
+  def initialize(name:, **config)
+    @name = name.to_s
+    @config = config.deep_symbolize_keys
   end
 
   def shrine
-    @shrine ||= Shrine::Storage::S3.new(
-      bucket: bucket, **config.except(:bucket)
-    )
+    @shrine ||= Shrine::Storage::S3.new(**config)
   end
 
   # Bucket name.
@@ -39,6 +45,13 @@ class WorkingStorage
   # @return [String] bucket name
   def bucket
     @bucket ||= config[:bucket]
+  end
+
+  # Wrapper around AWS ListObjectsV2 API.
+  #
+  # @see Aws::S3::Client#list_objects_v2
+  def list_objects_v2(**params)
+    client.list_objects_v2(bucket: bucket, **params)
   end
 
   # Returns file at the given location.
@@ -53,7 +66,7 @@ class WorkingStorage
     io.close
     tempfile.rewind
 
-    File.new(tempfile: tempfile, key: key) # TODO: We might want to think about caching this
+    File.new(tempfile: tempfile, key: key)
   end
 
   # Returns the sha256 checksum for a file at the given location. AWS S3 does not automatically calculate
@@ -71,64 +84,24 @@ class WorkingStorage
     checksum
   end
 
-  # Returns true if the given path exists within the bucket. Checks for valid filepaths and directories.
-  def valid_path?(path)
-    list = client.list_objects_v2(
-      bucket: bucket,
-      max_keys: 1,
-      prefix: modify_path(path)
-    )
-    list.key_count == 1
+  # Returns object representing a path.
+  #
+  # @param [String]
+  # @return [WorkingStorage::Pathname]
+  def path(path)
+    Pathname.new(self, path)
   end
 
-  # Returns all the files available at the given path. Ignores subdirectories.
+  # Returns searcher object used to search for files in a set a paths.
   #
-  # @param [String] path
-  # @return [Array<String>]
-  def files_at(path)
-    keys = []
-    continuation_token = nil
-    modified_path = modify_path(path)
-
-    loop do
-      list = client.list_objects_v2(
-        bucket: bucket, prefix: modified_path, continuation_token: continuation_token
-      )
-      new_keys = keys_for_display(modified_path, list)
-      keys.concat(new_keys)
-      continuation_token = list.next_continuation_token
-      break unless list.is_truncated
-    end
-
-    keys
-  end
-
-  # Mimics a file directory structure in S3 by normalizing the path. This method assumes that all files have
-  # extensions. Removes / at the beginning, adds / to the end.  Always remove / at the beginning of the string, but
-  # return if the string is a filename. This regular expression matches a string if it contains a period (.) followed
-  # by one or more characters that are not slashes (/) until the end of the string.
+  # @use storage = WorkingStorage.find('sceti')
+  #      searcher = storage.searcher(paths)
+  #      searcher.find('invalid.tiff')
   #
-  # @param [String] path
-  # @return [String]
-  def modify_path(path)
-    path = path.delete_prefix('/')
-    return path if %r{\.[^/]+$}.match?(path)
-
-    path += '/' if path.present? && !path.end_with?('/')
-    path
-  end
-
-  # Remove top level directory, any subdirectories, and dotfiles from the display list.
-  #
-  # @param [String] path
-  # @param [Hash] files
-  # @return [Array]
-  def keys_for_display(path, files)
-    files.contents.map(&:key).delete_if do |k|
-      (k == path && k.ends_with?('/')) ||
-        k.delete_prefix(path).include?('/') ||
-        k.delete_prefix(path).starts_with?('.')
-    end
+  # @param paths [Array<String>]
+  # @return [WorkingStorage::Searcher]
+  def searcher(paths)
+    Searcher.new(self, paths)
   end
 
   # Represents file retrieved from S3.
