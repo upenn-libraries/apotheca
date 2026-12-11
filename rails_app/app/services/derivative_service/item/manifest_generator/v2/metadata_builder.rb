@@ -64,7 +64,7 @@ module DerivativeService
 
           # Link to item in Digital collections
           def digital_collections_url
-            PublishingService::Endpoint.digital_collections.item_url(item.id)
+            PublishingEndpoint.digital_collections.item_url(item.id)
           end
         end
       end

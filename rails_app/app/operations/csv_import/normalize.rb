@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module CSVImport
-  # Normalize and coerce CSV data before running validations. Will return failure data cannot be normalized properly.
+  # Normalize and coerce CSV data before running validations. Returns failure when data cannot be normalized properly.
   class Normalize < Operation
+    # @param data [Hash]
     def call(data)
       data = step normalize_publish(data)
       step normalize_assets(data)
@@ -19,7 +20,7 @@ module CSVImport
     end
 
     # Normalize Asset data to one data structure. Asset information can be provided in different structures. This
-    # step will convert data from the `shorten` format to the `extended` format.
+    # step will convert data from the `shortened` format to the `extended` format.
     #
     #   Extended: { arranged: [ { filename: 'file1.tif', label: '1' }, { filename: 'file2.tif', label: '2' }],
     #               unarranged: [ { filename: 'reference_shot.tif' }] }

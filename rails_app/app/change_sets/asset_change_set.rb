@@ -96,4 +96,19 @@ class AssetChangeSet < ChangeSet
       derivatives.find { |d| d.type == symbol }
     end
   end
+
+  # @return [Hash]
+  def virtual_properties
+    self.class.definitions
+        .select { |_field, definition| virtual_property?(definition) }
+        .transform_values { |definition| public_send(definition[:name]) }
+        .symbolize_keys
+  end
+
+  private
+
+  # @param definition [Disposable::Twin::Definition]
+  def virtual_property?(definition)
+    definition[:writeable] == false && definition[:readable] == false
+  end
 end
