@@ -59,6 +59,16 @@ FactoryBot.define do
       ocr_strategy { 'printed' }
     end
 
+    trait :ocrable do
+      printed
+      structural_metadata do
+        { viewing_hint: 'paged', viewing_direction: 'left-to-right' }
+      end
+      descriptive_metadata do
+        { title: [{ value: 'OCRable Item' }], language: [{ value: 'English' }] }
+      end
+    end
+
     trait :published do
       published { true }
       first_published_at { DateTime.current }

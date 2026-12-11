@@ -102,6 +102,23 @@ FactoryBot.define do
       trait :publish do
         publish { true }
       end
+
+      factory(:preprocessed_csv_data) do
+        trait(:create) do
+          assets do
+            {
+              arranged: [
+                { filename: 'front.tif', label: 'Front', transcription: ['Importers'],
+                  path: 'trade_card/original/front.tif' },
+                { filename: 'back.tif', label: 'Back', annotation: ['mostly blank'],
+                  path: 'trade_card/original/back.tif' }
+              ],
+              storage: 'sceti_digitized',
+              path: ['trade_card/original']
+            }
+          end
+        end
+      end
     end
 
     trait :invalid do

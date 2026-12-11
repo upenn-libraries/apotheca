@@ -1,0 +1,39 @@
+# frozen_string_literal: true
+
+describe CSVImport::Steps::AddOCRAttributes do
+  let(:result) { described_class.new.call(data, alma_metadata, item) }
+  let(:alma_metadata) { {} }
+  let(:item) { nil }
+
+  context 'with printed ocr strategy' do
+    let(:data) { build(:normalized_csv_data, :create, :printed) }
+
+    it 'adds top-level OCR attribute to the data' do
+      expect(result).to be_success
+      expect(result.value!).to include(ocr: {
+                                         languages: ['eng'],
+                                         ocr_strategy: 'printed',
+                                         viewing_direction: 'left-to-right'
+                                       })
+    end
+  end
+
+  context 'with no printed ocr strategy' do
+    let(:data) { build(:normalized_csv_data, :create) }
+
+    it 'returns the data without OCR attributes' do
+      expect(result).to be_success
+      expect(result.value!).to eq(data)
+    end
+  end
+
+  context 'with an error' do
+    let(:data) { build(:normalized_csv_data, :create) }
+
+    it 'fails' do
+      allow(described_class::OCRAttributes).to receive(:new).and_raise('Something went wrong')
+      expect(result.failure).to include(error: :error_when_adding_ocr_attributes)
+      expect(result.failure[:exception].message).to eq('Something went wrong')
+    end
+  end
+end
