@@ -58,7 +58,7 @@ module CSVImport
 
           return language_codes if language_codes.present?
 
-          language_codes = extract_language_codes(alma_metadata.fetch(:language, [])) if alma_metadata
+          language_codes = extract_language_codes(alma_metadata.fetch(:language, []))
 
           return language_codes if language_codes.present? || item.blank?
 
