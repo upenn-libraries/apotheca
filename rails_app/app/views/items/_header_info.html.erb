@@ -7,7 +7,7 @@
   <% component.with_field('Published') do %>
     <% if @item.published %>
       <span>Yes</span>
-      <a href="<%= PublishingService::Endpoint.digital_collections.item_url(@item.id) %>"
+      <a href="<%= PublishingEndpoint.digital_collections.item_url(@item.id) %>"
          target="_blank"
          class="link-underline link-underline-opacity-0">
         (View in Digital Collections)
