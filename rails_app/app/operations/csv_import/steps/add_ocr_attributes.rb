@@ -13,9 +13,9 @@ module CSVImport
       def call(data, alma_metadata, item)
         ocr_attributes = OCRAttributes.new(data, alma_metadata, item)
 
-        return Success(data) unless ocr_attributes.printed?
+        data[:regenerate_asset_derivatives] = true if ocr_attributes.regenerate_asset_derivatives?
 
-        data[:ocr] = ocr_attributes.to_h
+        data[:ocr] = ocr_attributes.to_h if ocr_attributes.printed?
 
         Success(data)
       rescue StandardError => e
@@ -52,17 +52,17 @@ module CSVImport
         end
 
         # @return [Array<String>]
-        #### OCR Languages
         def languages
-          language_codes = extract_language_codes(data.dig(:metadata, :language))
+          @languages ||= resolve_languages
+        end
 
-          return language_codes if language_codes.present?
+        # @return [Boolean]
+        def regenerate_asset_derivatives?
+          return false if item.blank? || ocr_strategy.nil?
 
-          language_codes = extract_language_codes(alma_metadata.fetch(:language, []))
-
-          return language_codes if language_codes.present? || item.blank?
-
-          extract_language_codes(item.descriptive_metadata.language)
+          ocr_strategy != item.ocr_strategy ||
+          viewing_direction != item.structural_metadata.viewing_direction ||
+          languages.uniq.sort != item.language_codes.uniq.sort
         end
 
         # @return [Hash]
@@ -75,6 +75,19 @@ module CSVImport
         end
 
         private
+
+        # @return [Array<String>]
+        def resolve_languages
+          language_codes = extract_language_codes(data.dig(:metadata, :language))
+
+          return language_codes if language_codes.present?
+
+          language_codes = extract_language_codes(alma_metadata.fetch(:language, []))
+
+          return language_codes if language_codes.present? || item.blank?
+
+          extract_language_codes(item.descriptive_metadata.language)
+        end
 
         # @param data [Array]
         # @return [Array<String>]
