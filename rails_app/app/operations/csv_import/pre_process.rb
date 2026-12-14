@@ -3,13 +3,13 @@
 module CSVImport
   class PreProcess < Operation
 
-    # TODO: need to preserve optimistic_lock_token when doing item or asset updates
     def call(data)
       item = step fetch_item(data)
       alma_metadata = step fetch_alma_metadata(data)
 
+      data = step preserve_optimistic_lock_token(data, item)
+
       data = step add_ocr_attributes(data, alma_metadata, item)
-      # todo: figure out if we have to regenerate all assets here?
 
       data = step add_filepaths(data)
 
@@ -41,6 +41,10 @@ module CSVImport
       rescue MetadataExtractor::Alma::Client::Error
         Failure(error: :bibnumber_invalid, bibnumber: bibnumber)
       end
+    end
+
+    def preserve_optimistic_lock_token(data, item)
+      Steps::PreserveOptimisticLockToken.call(data, item)
     end
 
     def add_ocr_attributes(...)
