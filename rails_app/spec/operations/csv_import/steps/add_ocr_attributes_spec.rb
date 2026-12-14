@@ -27,6 +27,29 @@ describe CSVImport::Steps::AddOCRAttributes do
     end
   end
 
+  context 'with a change in OCR attributes' do
+    let(:data) { build(:normalized_csv_data, :update, ocr_strategy: 'handwritten') }
+    let(:item) { persist(:item_resource, :ocrable) }
+
+    it 'flags asset derivatives for regeneration' do
+      expect(result).to be_success
+      expect(result.value!).to include(regenerate_asset_derivatives: true)
+    end
+  end
+
+  context 'with no change in OCR attributes' do
+    let(:data) do
+      build(:normalized_csv_data, :update, :printed, metadata: item.descriptive_metadata.to_h,
+                                                     structural: item.structural_metadata.to_h)
+    end
+    let(:item) { persist(:item_resource, :ocrable) }
+
+    it 'does not flag derivatives for regeneration' do
+      expect(result).to be_success
+      expect(result.value!).not_to include(:regenerate_asset_derivatives)
+    end
+  end
+
   context 'with an error' do
     let(:data) { build(:normalized_csv_data, :create) }
 

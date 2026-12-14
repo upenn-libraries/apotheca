@@ -112,6 +112,53 @@ describe CSVImport::Steps::AddOCRAttributes::OCRAttributes do
     end
   end
 
+  describe '#regenerate_asset_derivatives?' do
+    context 'when there is no existing item' do
+      let(:data) { build(:normalized_csv_data, :create, :printed) }
+
+      it 'returns false' do
+        expect(ocr_attributes.regenerate_asset_derivatives?).to be false
+      end
+    end
+
+    context 'when OCR attributes have not changed' do
+      let(:data) { build(:normalized_csv_data, :update) }
+      let(:item) { persist(:item_resource) }
+
+      it 'returns false' do
+        expect(ocr_attributes.regenerate_asset_derivatives?).to be false
+      end
+    end
+
+    context 'when OCR languages have changed' do
+      let(:data) { build(:normalized_csv_data, :update, metadata: { language: [{ value: 'French' }] }) }
+      let(:item) { persist(:item_resource, :ocrable) }
+
+      it 'returns true' do
+        expect(ocr_attributes.regenerate_asset_derivatives?).to be true
+      end
+    end
+
+    context 'when OCR strategy has changed' do
+      let(:data) { build(:normalized_csv_data, :update, ocr_strategy: 'handwritten') }
+
+      let(:item) { persist(:item_resource, :ocrable) }
+
+      it 'returns true' do
+        expect(ocr_attributes.regenerate_asset_derivatives?).to be true
+      end
+    end
+
+    context 'when viewing direction has changed' do
+      let(:item) { persist(:item_resource, :ocrable) }
+      let(:data) { build(:normalized_csv_data, :update, structural: { viewing_direction: 'right-to-left' }) }
+
+      it 'returns true' do
+        expect(ocr_attributes.regenerate_asset_derivatives?).to be true
+      end
+    end
+  end
+
   describe '#to_h' do
     let(:data) { build(:normalized_csv_data, :create, :printed) }
 
