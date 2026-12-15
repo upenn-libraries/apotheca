@@ -14,8 +14,8 @@ FactoryBot.define do
       annotations { [{ text: 'Front of Card' }] }
     end
 
-    trait :with_metadata_no_label do
-      annotations { [{ text: 'Illuminated P' }] }
+    trait :with_transcription do
+      transcriptions { [{ mime_type: 'text/plain', contents: 'Importers' }] }
     end
 
     trait :with_image_file do
