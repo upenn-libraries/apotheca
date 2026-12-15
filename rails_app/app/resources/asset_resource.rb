@@ -13,6 +13,10 @@ class AssetResource < Valkyrie::Resource
 
     attribute :text, Valkyrie::Types::Strict::String
     # attribute :location, Valkyrie::Types::String # x,y,w,h
+
+    def to_json_export
+      attributes.slice(:text)
+    end
   end
 
   # Data that describes the digital properties of an asset
@@ -35,6 +39,10 @@ class AssetResource < Valkyrie::Resource
     attribute :mime_type, Valkyrie::Types::Strict::String
     attribute :contents, Valkyrie::Types::Strict::String
     # attribute :type, ORC, caption, human transcribed
+
+    def to_json_export
+      attributes.slice(:contents, :mime_type)
+    end
   end
 
   attribute :original_filename, Valkyrie::Types::Strict::String.optional

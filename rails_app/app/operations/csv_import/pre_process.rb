@@ -13,7 +13,9 @@ module CSVImport
 
       data = step add_filepaths(data)
 
-      data = step merge_current_assets(data, item)
+      data = step normalize_asset_attributes(data)
+
+      data = step merge_existing_assets(data, item)
 
       data = step validate_assets(data, item) # check that all files needed are present in storage
 
@@ -55,33 +57,12 @@ module CSVImport
       Steps::AddFilepaths.call(data)
     end
 
-    ### Merge current assets
-    def merge_current_assets(data, item)
-      # MergeAssets.new(item).merge_assets(data)
-      return Success(data) if item.blank? # no assets present
+    def normalize_asset_attributes(data)
+      Steps::NormalizeAssetAttributes.call(data)
+    end
 
-      storage = WorkingStorage.find(data[:assets][:storage])
-
-      current_assets = item.assets
-
-      [:arranged, :unarranged].each do |key|
-        data[:assets][key].map do |a|
-
-
-          asset = current_assets.find { |f| f[:original_filename] == a[:filename] }
-          next unless asset
-
-          MergeAsset.new(asset_data, asset).merge # add seperate class, return { id: ''}
-
-
-          a[:id] = id
-
-          # go through all attributes and remove any attributes values that have not changed
-          a.delete(:path) if a.key?(:path) && (asset.technical_metadata.sha256 == storage.checksum_sha256(a[:file]))
-          # TODO: need to do label, annotation, transcription and label
-
-        end
-      end
+    def merge_existing_assets(data, item)
+      Steps::MergeExistingAssets.call(data, item)
     end
 
     def validate_assets(data, item)
