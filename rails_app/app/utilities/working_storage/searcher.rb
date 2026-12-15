@@ -21,9 +21,9 @@ class WorkingStorage
     def find(filename)
       found_at = directory.fetch(filename, [])
 
-      raise(DuplicateFile, "Duplicate files found for #{filename}") if found_at.length > 1
+      raise(DuplicateFile, "Duplicate files found for #{filename} at #{found_at.to_sentence}") if found_at.length > 1
 
-      found_at.empty? ? nil : found_at.first
+      found_at.first
     end
 
     private

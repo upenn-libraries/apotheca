@@ -35,9 +35,7 @@ class WorkingStorage
     # @return [Array<String>]
     def filepaths
       keys.delete_if do |k|
-        (k == normalized_path && k.ends_with?('/')) ||
-          k.delete_prefix(normalized_path).include?('/') ||
-          k.delete_prefix(normalized_path).starts_with?('.')
+        (k == normalized_path && k.ends_with?('/')) || subdirectory?(k) || dotfile?(k)
       end
     end
 
@@ -76,6 +74,22 @@ class WorkingStorage
       end
 
       keys
+    end
+
+    # Returns true if key is a dotfile.
+    #
+    # @param key [String] S3 key under path
+    # @return [Boolean]
+    def dotfile?(key)
+      key.delete_prefix(normalized_path).starts_with?('.')
+    end
+
+    # Returns true if key is a subdirectory.
+    #
+    # @param key [String] S3 key under path
+    # @return [Boolean]
+    def subdirectory?(key)
+      key.delete_prefix(normalized_path).include?('/')
     end
 
     # Generates normalized path for S3. This method assumes that all files have extensions.

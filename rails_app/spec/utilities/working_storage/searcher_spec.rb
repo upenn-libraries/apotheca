@@ -23,9 +23,10 @@ describe WorkingStorage::Searcher do
       let(:paths) { ['trade_card/original', 'trade_card/updated'] }
 
       it 'raises error' do
-        expect {
-          searcher.find('front.tif')
-        }.to raise_error WorkingStorage::Searcher::DuplicateFile, 'Duplicate files found for front.tif'
+        expect { searcher.find('front.tif') }.to raise_error(
+          WorkingStorage::Searcher::DuplicateFile,
+          'Duplicate files found for front.tif at trade_card/original/front.tif and trade_card/updated/front.tif'
+        )
       end
     end
   end

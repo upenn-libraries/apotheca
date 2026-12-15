@@ -12,6 +12,7 @@ class WorkingStorage
   # Find WorkingStorage.
   #
   # @param name [String, Symbol] storage name
+  # @return [WorkingStorage, nil]
   def self.find(name)
     all.find { |s| s.name.to_s == name }
   end
@@ -73,7 +74,7 @@ class WorkingStorage
   # checksums, so we will be calculating them manually as needed.
   #
   # @param key [String]
-  # @return [String] sha256 checksum
+  # @return [Digest::SHA256] sha256 checksum
   def checksum_sha256(key)
     io = shrine.open(key, rewindable: false) # Using Shrine's open method to fetch file in chunks.
 
