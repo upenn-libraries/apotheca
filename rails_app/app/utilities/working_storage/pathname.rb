@@ -32,7 +32,7 @@ class WorkingStorage
     # Filepaths for files present at this path. Assumes a key is a file if it has a file extension. Does not
     # follow subdirectories and does not include dotfiles.
     #
-    # @return [Array<String]
+    # @return [Array<String>]
     def filepaths
       keys.delete_if do |k|
         (k == normalized_path && k.ends_with?('/')) ||

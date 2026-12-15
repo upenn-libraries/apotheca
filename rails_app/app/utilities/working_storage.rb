@@ -11,7 +11,7 @@ class WorkingStorage
 
   # Find WorkingStorage.
   #
-  # @param name [String] storage name
+  # @param name [String, Symbol] storage name
   def self.find(name)
     all.find { |s| s.name.to_s == name }
   end
@@ -72,7 +72,7 @@ class WorkingStorage
   # Returns the sha256 checksum for a file at the given location. AWS S3 does not automatically calculate
   # checksums, so we will be calculating them manually as needed.
   #
-  # @param [String] key
+  # @param key [String]
   # @return [String] sha256 checksum
   def checksum_sha256(key)
     io = shrine.open(key, rewindable: false) # Using Shrine's open method to fetch file in chunks.
