@@ -14,7 +14,7 @@ FactoryBot.define do
         human_readable_name { 'Trade card; J. Rosenblatt & Co.' }
         structural { { viewing_direction: 'left-to-right', viewing_hint: 'individuals' } }
         assets do
-          { arranged_filenames: 'front.tif; back.tif', storage: 'sceti_digitized', path: 'trade_card/original' }
+          { arranged_filenames: 'front.tif; back.tif', storage: 'sceti_digitized', path: ['trade_card/original'] }
         end
         metadata do
           {
