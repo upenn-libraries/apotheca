@@ -15,8 +15,6 @@ module CSVImport
 
         storage = WorkingStorage.find(data.dig(:assets, :storage))
 
-        existing_assets = item.presenter.assets
-
         [:arranged, :unarranged].each do |key|
           next unless data.dig(:assets, key)
 
