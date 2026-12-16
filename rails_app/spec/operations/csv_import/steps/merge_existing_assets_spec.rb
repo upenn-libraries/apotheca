@@ -28,8 +28,9 @@ describe CSVImport::Steps::MergeExistingAssets do
 
       it 'is successful and merges in data of found asset' do
         expect(result).to be_success
-        expect(result.success.dig(:assets, :arranged)).to eql(
-          [{ id: asset.id.to_s, filename: asset.original_filename }, { filename: 'new.tif' }]
+        expect(result.success.dig(:assets, :arranged)).to eq(
+          [{ id: asset.id.to_s, filename: asset.original_filename, optimistic_lock_token: asset.optimistic_lock_token },
+           { filename: 'new.tif' }]
         )
       end
     end
@@ -50,7 +51,7 @@ describe CSVImport::Steps::MergeExistingAssets do
 
       it 'leaves all the data present' do
         expect(result).to be_success
-        expect(result.success.dig(:assets, :arranged, 0)).to include(data.dig(:assets, :arranged, 0))
+        expect(result.success.dig(:assets, :arranged, 0)).to eq(data.dig(:assets, :arranged, 0))
       end
     end
 

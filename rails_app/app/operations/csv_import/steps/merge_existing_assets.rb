@@ -44,6 +44,7 @@ module CSVImport
         diff[:label] = update_data[:label] if label_changed?(update_data, existing_asset)
         diff[:annotations] = update_data[:annotations] if annotations_changed?(update_data, existing_asset)
         diff[:transcriptions] = update_data[:transcriptions] if transcriptions_changed?(update_data, existing_asset)
+        diff[:optimistic_lock_token] = existing_asset.optimistic_lock_token
 
         diff
       end
