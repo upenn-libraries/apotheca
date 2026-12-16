@@ -38,7 +38,7 @@ describe CSVImport::Steps::MergeExistingAssets do
       let(:assets_data) do
         {
           storage: 'sceti_digitized',
-          path: 'trade_card/updated',
+          path: ['trade_card/updated'],
           arranged: [{
             filename: asset.original_filename,
             label: 'New label',
@@ -116,7 +116,7 @@ describe CSVImport::Steps::MergeExistingAssets do
       let(:assets_data) do
         {
           storage: 'sceti_digitized',
-          path: 'trade_card/original',
+          path: ['trade_card/original'],
           arranged: [{ filename: 'front.tif', path: 'trade_card/original/front.tif' }]
         }
       end
