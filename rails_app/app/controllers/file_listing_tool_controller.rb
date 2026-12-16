@@ -6,7 +6,7 @@ class FileListingToolController < UIController
 
   def file_list
     respond_to do |format|
-      if valid_drive? && valid_path?
+      if storage && path&.valid?
         if filenames.present?
           format.csv { send_data csv, type: 'text/csv', filename: 'assets.csv', disposition: :download }
           format.json do
@@ -30,19 +30,15 @@ class FileListingToolController < UIController
     StructuredCSV.generate(data)
   end
 
-  def valid_path?
-    storage.valid_path?(params[:path]) if valid_drive?
-  end
-
-  def valid_drive?
-    WorkingStorage.valid?(params[:drive])
-  end
-
   def filenames
-    storage.files_at(params[:path]).map { |file| File.basename(file) }
+    path.filenames
+  end
+
+  def path
+    @path ||= storage&.path(params[:path])
   end
 
   def storage
-    @storage ||= WorkingStorage.new(params[:drive]) if valid_drive?
+    @storage ||= WorkingStorage.find(params[:drive])
   end
 end

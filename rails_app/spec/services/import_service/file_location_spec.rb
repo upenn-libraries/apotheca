@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 describe ImportService::FileLocation do
-  let(:storage) { WorkingStorage.new('sceti_digitized') }
+  let(:storage) { WorkingStorage.find('sceti_digitized') }
   let(:file_location) { described_class.new(storage: storage, path: 'trade_card/original/front.tif') }
 
   describe '#file?' do

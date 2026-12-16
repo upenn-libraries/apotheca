@@ -20,7 +20,7 @@ module ImportService
       @errors << 'asset storage name is blank' if storage_name.blank?
       @errors << 'assets must contain at least one path' if paths.empty?
 
-      if storage_name.present? && !WorkingStorage.valid?(storage_name)
+      if storage_name.present? && !WorkingStorage.find(storage_name)
         @errors << "assets storage invalid: '#{storage_name}'"
       end
 
@@ -39,7 +39,7 @@ module ImportService
     end
 
     def storage
-      @storage ||= WorkingStorage.new(storage_name)
+      @storage ||= WorkingStorage.find(storage_name)
     end
 
     # Checks that the given paths are valid paths.
@@ -47,9 +47,9 @@ module ImportService
     # @return [FalseClass] if there are no assets paths or if one of them is invalid
     # @return [TrueClass] if there are asset paths present and they are all valid
     def valid_paths?
-      return false unless WorkingStorage.valid?(storage_name)
+      return false unless WorkingStorage.find(storage_name)
 
-      !paths.empty? && paths.all? { |p| storage.valid_path?(p) }
+      !paths.empty? && paths.all? { |p| storage.path(p).valid? }
     end
 
     # Returns all the filenames available.
@@ -70,7 +70,7 @@ module ImportService
     private
 
     def all_filepaths
-      @all_filepaths ||= paths.map { |path| storage.files_at(path) }.flatten
+      @all_filepaths ||= paths.map { |path| storage.path(path).filepaths }.flatten
     end
 
     # Mapping of filename to filepath (s3 key).
