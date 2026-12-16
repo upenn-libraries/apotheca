@@ -9,14 +9,17 @@ describe CSVImport::Steps::NormalizeAssetAttributes do
 
       it 'correctly normalizes data' do
         expect(result).to be_success
-        expect(result.success[:assets]).to match({
-          arranged: [
-            { filename: 'front.tif', label: 'Front', transcriptions: [{ mime_type: 'text/plain', contents: 'Importers' }] },
-            { filename: 'back.tif',  label: 'Back', annotations: [{ text: 'mostly blank' }] }
-          ],
-          storage: 'sceti_digitized',
-          path: ['trade_card/original']
-        })
+        expect(result.success[:assets]).to match(
+          {
+            arranged: [
+              { filename: 'front.tif', label: 'Front',
+                transcriptions: [{ mime_type: 'text/plain', contents: 'Importers' }] },
+              { filename: 'back.tif',  label: 'Back', annotations: [{ text: 'mostly blank' }] }
+            ],
+            storage: 'sceti_digitized',
+            path: ['trade_card/original']
+          }
+        )
       end
     end
 

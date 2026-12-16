@@ -18,6 +18,9 @@ en:
       normalize:
         failure:
           invalid_asset_structure: 'arranged_filenames/unarranged_filenames cannot be used in conjunction with arranged/unarranged'
+      pre_process:
+        failure:
+          duplicate_files_found: '%{exception_message}'
     item:
       failure:
         resource_not_found: 'Item not found.'

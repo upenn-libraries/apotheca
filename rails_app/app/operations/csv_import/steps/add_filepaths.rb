@@ -2,18 +2,18 @@
 
 module CSVImport
   module Steps
-    # TODO:
+    # Adds filepath information to data hash if file is found in storage.
     class AddFilepaths
       include Dry::Monads[:result]
 
-      # Find each file in storage if storage data is provided. Adds filepath information to data hash if file is found in storage.
+      # For each file found in storage, add the complete path to the file to the asset data.
       def call(data)
         searcher = create_searcher(data)
 
         return Success(data) if searcher.nil?
 
         [:arranged, :unarranged].each do |key|
-          data[:assets][key].each do |asset|
+          Array.wrap(data.dig(:assets, key)).each do |asset|
             next unless asset[:filename]
 
             asset[:path] = searcher.find(asset[:filename])
@@ -22,7 +22,7 @@ module CSVImport
 
         Success(data)
       rescue WorkingStorage::Searcher::DuplicateFile => e
-        Failure(error: :duplicate_files_found, exception: e) # TODO: error message from exception contains filepath information
+        Failure(error: :duplicate_files_found, exception: e)
       rescue StandardError => e
         Failure(error: :error_locating_file, exception: e)
       end
