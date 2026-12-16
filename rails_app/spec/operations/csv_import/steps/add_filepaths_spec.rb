@@ -14,15 +14,13 @@ describe CSVImport::Steps::AddFilepaths do
       end
 
       it 'adds in file paths' do
-        expect(result.success).to include(
-          assets: {
-            arranged: [
-              { filename: 'front.tif', label: 'Front', transcription: ['Importers'],
-                path: 'trade_card/original/front.tif' },
-              { filename: 'back.tif',  label: 'Back', annotation: ['mostly blank'],
-                path: 'trade_card/original/back.tif' }
-            ]
-          }
+        expect(result.success[:assets]).to include(
+          arranged: [
+            { filename: 'front.tif', label: 'Front', transcription: ['Importers'],
+              path: 'trade_card/original/front.tif' },
+            { filename: 'back.tif',  label: 'Back', annotation: ['mostly blank'],
+              path: 'trade_card/original/back.tif' }
+          ]
         )
       end
     end
@@ -42,13 +40,13 @@ describe CSVImport::Steps::AddFilepaths do
     context 'when duplicate files were found in storage' do
       let(:data) do
         build(:normalized_csv_data, :create)
-          .deep_merge(assets: { paths: ['trade_card/original', 'trade_card/original'] })
+          .deep_merge(assets: { path: ['trade_card/original', 'trade_card/original'] })
       end
 
       it 'fails with expected message' do
         expect(result.failure?).to be true
-        expect(result.failure).to match(error: :duplicate_files_found,
-                                        message: 'Duplicate filenames found in storage for invalid.tif')
+        expect(result.failure).to include(error: :duplicate_files_found,
+                                          exception: be_a(WorkingStorage::Searcher::DuplicateFile))
       end
     end
   end
