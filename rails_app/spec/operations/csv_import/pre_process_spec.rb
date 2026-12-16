@@ -4,7 +4,96 @@ describe CSVImport::PreProcess do
   let(:operation) { described_class.new }
 
   describe '#call' do
-    let(:result) { operation.call(data) }
+    subject(:result) { operation.call(data) }
 
+    context 'when creating' do
+      let(:data) { build(:normalized_csv_data, :create, :printed) }
+
+      it { is_expected.to be_success }
+
+      it 'adds ocr attributes' do
+        expect(result.value!).to include(ocr: { languages: ['eng'], ocr_strategy: 'printed',
+                                                viewing_direction: 'left-to-right' })
+      end
+
+      it 'preprocesses the asset data' do
+        expect(result.value!).to include(
+          assets: {
+            arranged: [
+              { filename: 'front.tif', label: 'Front', transcriptions:
+                [{ mime_type: 'text/plain', contents: 'Importers' }],
+                path: 'trade_card/original/front.tif' },
+              { filename: 'back.tif', label: 'Back', annotations: [{ text: 'mostly blank' }],
+                path: 'trade_card/original/back.tif' }
+            ],
+            storage: 'sceti_digitized',
+            path: ['trade_card/original']
+          }
+        )
+      end
+    end
+
+    context 'when updating' do
+      let(:item) { persist(:item_resource, :with_full_asset) }
+      let(:data) do
+        build(:normalized_csv_data, :update, uuid: item.id,
+                                             assets: {
+                                               arranged: [{ filename: 'front.tif', label: 'Updated label',
+                                                            annotation: ['Front of Card'] }],
+                                               unarranged: [{ filename: 'back.tif',
+                                                              transcription: ['Some transcription'] }],
+                                               storage: 'sceti_digitized',
+                                               path: ['trade_card/original']
+                                             })
+      end
+
+      it { is_expected.to be_success }
+
+      it 'preserves item\'s optimistic lock token' do
+        expect(result.value!).to include(optimistic_lock_token: item.optimistic_lock_token)
+      end
+
+      it 'preprocesses the asset data' do
+        lock_token = item.presenter.assets.first.optimistic_lock_token
+        expect(result.value!.dig(:assets, :arranged).first).to eq(id: item.presenter.assets.first.id.to_s,
+                                                                  filename: 'front.tif',
+                                                                  label: 'Updated label',
+                                                                  optimistic_lock_token: lock_token)
+        expect(result.value!.dig(:assets, :unarranged).first).to eq(filename: 'back.tif',
+                                                                    path: 'trade_card/original/back.tif',
+                                                                    transcriptions: [
+                                                                      { mime_type: 'text/plain',
+                                                                        contents: 'Some transcription' }
+                                                                    ])
+      end
+
+      context 'with no change in OCR attributes' do
+        it 'does not flag asset derivatives for regeneration' do
+          expect(result.value!).not_to include(:regenerate_asset_derivatives)
+        end
+      end
+
+      context 'with change in OCR attributes' do
+        let(:item) { persist(:item_resource, :ocrable) }
+        let(:data) { build(:normalized_csv_data, :update, uuid: item.id, ocr_strategy: 'handwritten') }
+
+        it 'flags asset derivatives for regeneration' do
+          expect(result).to be_success
+          expect(result.value!).to include(regenerate_asset_derivatives: true)
+        end
+      end
+    end
+
+    context 'when a preprocessing step fails' do
+      let(:data) do
+        build(:normalized_csv_data, :update, assets: { arranged: [{ filename: 'front.tif', label: 'New label' }],
+                                                       storage: 'invalid', path: 'trade_card/original' })
+      end
+
+      it 'returns the failure' do
+        expect(result).to be_failure
+        expect(result.failure).to match(error: :file_not_found, filenames: ['front.tif'], message: 'File not found')
+      end
+    end
   end
 end
