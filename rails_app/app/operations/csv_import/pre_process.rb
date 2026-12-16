@@ -4,8 +4,7 @@ module CSVImport
   class PreProcess < Operation
 
     def call(data)
-      item = step fetch_item(data)
-      alma_metadata = step fetch_alma_metadata(data)
+      item = step fetch_item(data) if identifier?(data)
 
       data = step preserve_optimistic_lock_token(data, item)
 
