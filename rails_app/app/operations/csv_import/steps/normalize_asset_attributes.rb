@@ -8,13 +8,13 @@ module CSVImport
 
       def call(data)
         [:arranged, :unarranged].each do |key|
-          data[:assets][key].each do |asset|
+          Array.wrap(data.dig(:assets, key)).each do |asset|
             if asset.key?(:annotation)
-              asset[:annotations] = asset.delete(:annotation).map { |t| { text: t } }
+              asset[:annotations] = asset.delete(:annotation)&.map { |t| { text: t } }
             end
 
             if asset.key?(:transcription)
-              asset[:transcriptions] = asset.delete(:transcrition).map { |t| { mime_type: 'text/plain', contents: t } }
+              asset[:transcriptions] = asset.delete(:transcription)&.map { |t| { mime_type: 'text/plain', contents: t } }
             end
           end
         end
