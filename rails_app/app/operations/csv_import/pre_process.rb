@@ -29,7 +29,17 @@ module CSVImport
       Item::Find.call(data[:unique_identifier] || data[:uuid])
     end
 
-    ### Fetching files from storage.
+    # @param data [Hash]
+    # @param item [ItemResource, Nil]
+    def preserve_optimistic_lock_token(data, item)
+      return Success(data) unless item
+
+      data[:optimistic_lock_token] = item.optimistic_lock_token
+
+      Success(data)
+    end
+
+    # @param data [Hash]
     # Fetch metadata from Alma if bibnumber present. Returns error if bibnumber was not found in Alma.
     def fetch_alma_metadata(data)
       bibnumber = data.dig(:metadata, :bibnumber, 0, :value)
