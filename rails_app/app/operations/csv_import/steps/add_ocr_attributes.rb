@@ -60,9 +60,7 @@ module CSVImport
         def regenerate_asset_derivatives?
           return false if item.blank? || ocr_strategy.nil?
 
-          ocr_strategy != item.ocr_strategy ||
-          viewing_direction != item.structural_metadata.viewing_direction ||
-          languages.uniq.sort != item.language_codes.uniq.sort
+          ocr_strategy_changed? || viewing_direction_changed? || language_changed?
         end
 
         # @return [Hash]
@@ -93,6 +91,21 @@ module CSVImport
         # @return [Array<String>]
         def extract_language_codes(data)
           Array.wrap(data).pluck(:value).flat_map { |l| ISO_639.find_by_english_name(l)&.first(2) }.compact_blank # rubocop:disable Rails/DynamicFindBy -- ISO_639 API
+        end
+
+        # @return [Boolean]
+        def language_changed?
+          languages.uniq.sort != item.language_codes.uniq.sort
+        end
+
+        # @return [Boolean]
+        def viewing_direction_changed?
+          viewing_direction != item.structural_metadata.viewing_direction
+        end
+
+        # @return [Boolean]
+        def ocr_strategy_changed?
+          ocr_strategy != item.ocr_strategy
         end
       end
     end
