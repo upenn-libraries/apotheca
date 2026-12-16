@@ -3,10 +3,13 @@
 module CSVImport
   class PreProcess < Operation
 
+    # @param data [Hash]
     def call(data)
       item = step fetch_item(data) if identifier?(data)
 
       data = step preserve_optimistic_lock_token(data, item)
+
+      alma_metadata = step fetch_alma_metadata(data)
 
       data = step add_ocr_attributes(data, alma_metadata, item)
 
@@ -16,15 +19,14 @@ module CSVImport
 
       data = step merge_existing_assets(data, item)
 
-      data = step validate_assets(data, item) # check that all files needed are present in storage
+      step validate_assets(data, item) # check that all files needed are present in storage
 
       # todo: if create, every file must be present
       # todo: if update and assets are provided, every present asset must be provided
       # todo: if update, validate thumbnail present in assets or within item (find thumbnail?)
-
-      data
     end
 
+    # @param data [Hash]
     def fetch_item(data)
       Item::Find.call(data[:unique_identifier] || data[:uuid])
     end
@@ -54,28 +56,38 @@ module CSVImport
       end
     end
 
-    def preserve_optimistic_lock_token(data, item)
-      Steps::PreserveOptimisticLockToken.call(data, item)
-    end
-
     def add_ocr_attributes(...)
-      Steps::AddOCRAttributes.call(...)
+      Steps::AddOCRAttributes.new.call(...)
     end
 
+    # @param data [Hash]
     def add_filepaths(data)
-      Steps::AddFilepaths.call(data)
+      Steps::AddFilepaths.new.call(data)
     end
 
+    # @param data [Hash]
     def normalize_asset_attributes(data)
-      Steps::NormalizeAssetAttributes.call(data)
+      Steps::NormalizeAssetAttributes.new.call(data)
     end
 
+    # @param data [Hash]
+    # @param item [ItemResource, Nil]
     def merge_existing_assets(data, item)
-      Steps::MergeExistingAssets.call(data, item)
+      Steps::MergeExistingAssets.new.call(data, item)
     end
 
+    # @param data [Hash]
+    # @param item [ItemResource, Nil]
     def validate_assets(data, item)
-      Steps::ValidateAssets.call(data, item)
+      Steps::ValidateAssets.new.call(data, item)
+    end
+
+    private
+
+    # @param data [Hash]
+    # @return [Boolean]
+    def identifier?(data)
+      data[:unique_identifier] || data[:uuid]
     end
   end
 end
