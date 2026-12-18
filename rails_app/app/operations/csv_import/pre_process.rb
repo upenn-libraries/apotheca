@@ -7,7 +7,7 @@ module CSVImport
     def call(data)
       item = step fetch_item(data) if identifier?(data)
 
-      data = step preserve_optimistic_lock_token(data, item)
+      data = step add_item_attributes(data, item) if item
 
       alma_metadata = step fetch_alma_metadata(data)
 
@@ -32,11 +32,11 @@ module CSVImport
     end
 
     # @param data [Hash]
-    # @param item [ItemResource, Nil]
-    def preserve_optimistic_lock_token(data, item)
-      return Success(data) unless item
-
+    # @param item [ItemResource]
+    def add_item_attributes(data, item)
       data[:optimistic_lock_token] = item.optimistic_lock_token
+      data[:uuid] = item.id.to_s if data[:uuid].blank?
+      data.delete(:unique_identifier)
 
       Success(data)
     end
