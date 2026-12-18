@@ -36,7 +36,7 @@ describe CSVImport::PreProcess do
     context 'when updating' do
       let(:item) { persist(:item_resource, :with_full_asset) }
       let(:data) do
-        build(:normalized_csv_data, :update, uuid: item.id,
+        build(:normalized_csv_data, :update, unique_identifier: item.unique_identifier, uuid: nil,
                                              assets: {
                                                arranged: [{ filename: 'front.tif', label: 'Updated label',
                                                             annotation: ['Front of Card'] }],
@@ -51,6 +51,14 @@ describe CSVImport::PreProcess do
 
       it 'preserves item\'s optimistic lock token' do
         expect(result.value!).to include(optimistic_lock_token: item.optimistic_lock_token)
+      end
+
+      it 'adds item id to attributes' do
+        expect(result.value!).to include(uuid: item.id.to_s)
+      end
+
+      it 'removes unique identifier from attributes' do
+        expect(result.value!).not_to include(:unique_identifier)
       end
 
       it 'preprocesses the asset data' do
