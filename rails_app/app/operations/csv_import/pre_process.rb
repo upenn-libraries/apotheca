@@ -19,6 +19,8 @@ module CSVImport
 
       data = step merge_existing_assets(data, item)
 
+      data = step dereference_thumbnail(data, item)
+
       step validate_assets(data, item) # check that all files needed are present in storage
 
       # todo: if create, every file must be present
@@ -74,6 +76,12 @@ module CSVImport
     # @param item [ItemResource, Nil]
     def merge_existing_assets(data, item)
       Steps::MergeExistingAssets.new.call(data, item)
+    end
+
+    # @param data [Hash]
+    # @param item [ItemResource, Nil]
+    def dereference_thumbnail(...)
+      Steps::DereferenceThumbnail.new.call(...)
     end
 
     # @param data [Hash]
