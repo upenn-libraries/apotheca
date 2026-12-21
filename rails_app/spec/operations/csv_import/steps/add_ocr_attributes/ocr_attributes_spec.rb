@@ -164,7 +164,7 @@ describe CSVImport::Steps::AddOCRAttributes::OCRAttributes do
 
     it 'returns expected hash' do
       expect(ocr_attributes.to_h).to match(ocr_strategy: 'printed', viewing_direction: 'left-to-right',
-                                           languages: ['eng'])
+                                           ocr_language: ['eng'])
     end
   end
 end

@@ -11,7 +11,7 @@ describe CSVImport::Steps::AddOCRAttributes do
     it 'adds top-level OCR attribute to the data' do
       expect(result).to be_success
       expect(result.value!).to include(ocr: {
-                                         languages: ['eng'],
+                                         ocr_language: ['eng'],
                                          ocr_strategy: 'printed',
                                          viewing_direction: 'left-to-right'
                                        })
