@@ -12,7 +12,7 @@ describe CSVImport::PreProcess do
       it { is_expected.to be_success }
 
       it 'adds ocr attributes' do
-        expect(result.value!).to include(ocr: { languages: ['eng'], ocr_strategy: 'printed',
+        expect(result.value!).to include(ocr: { ocr_language: ['eng'], ocr_strategy: 'printed',
                                                 viewing_direction: 'left-to-right' })
       end
 

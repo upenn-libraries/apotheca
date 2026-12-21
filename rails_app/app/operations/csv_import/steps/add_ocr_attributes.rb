@@ -67,7 +67,7 @@ module CSVImport
         def to_h
           {
             ocr_strategy: ocr_strategy,
-            languages: languages,
+            ocr_language: languages,
             viewing_direction: viewing_direction
           }
         end
