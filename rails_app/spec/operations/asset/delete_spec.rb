@@ -56,8 +56,11 @@ describe Asset::Delete do
       let(:asset) { query_service.find_by id: item.thumbnail_asset_id }
 
       it 'does not delete the asset and returns a descriptive error message' do
-        expect(result.success?).to be false
-        expect(result.failure[:error]).to eq :cannot_delete_thumbnail
+        expect(result).to be_failure
+        expect(result.failure).to include(
+          error: :cannot_delete_thumbnail,
+          message: 'Selected thumbnail cannot be deleted.'
+        )
       end
     end
 

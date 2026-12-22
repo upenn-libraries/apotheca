@@ -13,7 +13,9 @@ module Resource
         if change_set.valid?
           Success(change_set)
         else
-          Failure(error: :validation_failed, change_set: change_set)
+          Failure(error: :validation_failed,
+                  change_set: change_set,
+                  details: change_set.try(:errors).try(:full_messages))
         end
       end
     end

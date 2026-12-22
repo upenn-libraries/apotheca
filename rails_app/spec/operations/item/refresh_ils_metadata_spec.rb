@@ -49,7 +49,7 @@ describe Item::RefreshIlsMetadata do
       end
 
       it 'includes error' do
-        expect(result.failure[:error]).to be :no_bib_number
+        expect(result.failure[:error]).to be :missing_bibnumber
       end
     end
 

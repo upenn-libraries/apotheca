@@ -69,7 +69,7 @@ module Item
 
     # @param failure [Dry::Monads::Result::Failure]
     def on_failure(failure)
-      return super(failure) if previously_published?(failure[:change_set])
+      return super(failure) if failure[:change_set].nil? || previously_published?(failure[:change_set])
 
       case failure[:error]
       when :error_publishing_item

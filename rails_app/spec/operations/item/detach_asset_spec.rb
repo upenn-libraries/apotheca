@@ -32,7 +32,10 @@ describe Item::DetachAsset do
 
       it 'fails and returns descriptive error' do
         expect(result.failure?).to be true
-        expect(result.failure[:error]).to eq :cannot_delete_thumbnail
+        expect(result.failure).to include(
+          error: :cannot_delete_thumbnail,
+          message: 'Selected thumbnail cannot be detached from Item.'
+        )
       end
     end
 

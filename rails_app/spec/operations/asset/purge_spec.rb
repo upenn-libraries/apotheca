@@ -7,6 +7,15 @@ describe Asset::Purge do
   describe '#call' do
     let(:result) { operation.call(asset.id) }
 
+    context 'when id is invalid' do
+      let(:result) { operation.call('invalid') }
+
+      it 'return failure with expected message' do
+        expect(result).to be_failure
+        expect(result.failure).to include(error: :resource_not_found, message: 'Asset not found.')
+      end
+    end
+
     context 'when the asset is not attached' do
       let(:asset) { persist(:asset_resource, :with_image_file, :with_preservation_backup) }
 

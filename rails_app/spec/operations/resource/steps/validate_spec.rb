@@ -4,20 +4,21 @@ describe Resource::Steps::Validate do
   describe '#call' do
     let(:validate_step) { described_class.new }
 
-    context 'when saving raises an error' do
+    context 'when resource contains validation errors' do
       subject(:result) { validate_step.call(change_set) }
 
       let(:change_set) { AssetChangeSet.new(AssetResource.new) }
 
-      it 'returns a failure' do
-        expect(result.failure?).to be true
-      end
+      it { is_expected.to be_failure }
 
       it 'returns error messages' do
-        expect(result.failure[:error]).to be :validation_failed
-        expect(
-          result.failure[:change_set].errors.messages
-        ).to include(created_by: ['can\'t be blank', 'is invalid'], updated_by: ['can\'t be blank', 'is invalid'])
+        expect(result.failure).to include(
+          error: :validation_failed,
+          change_set: be_a(Valkyrie::ChangeSet),
+          details: [
+            "Created by can't be blank", "Updated by can't be blank", 'Created by is invalid', 'Updated by is invalid'
+          ]
+        )
       end
     end
   end
