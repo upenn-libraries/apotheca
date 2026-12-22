@@ -100,7 +100,7 @@ describe CSVImport::PreProcess do
 
       it 'returns the failure' do
         expect(result).to be_failure
-        expect(result.failure).to match(error: :file_not_found, filenames: ['front.tif'], message: 'File not found')
+        expect(result.failure).to match(error: :file_not_found, filenames: 'front.tif', message: 'Files in storage missing for front.tif.')
       end
     end
   end

@@ -21,6 +21,8 @@ en:
       pre_process:
         failure:
           duplicate_files_found: '%{exception_message}'
+          file_not_found: 'Files in storage missing for %{filenames}.'
+          assets_not_found: 'All assets must be represented when updating assets. The following assets are missing %{missing_assets}.'
     item:
       failure:
         resource_not_found: 'Item not found.'
