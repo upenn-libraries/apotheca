@@ -16,7 +16,7 @@ module Item
       republish_later(item, updated_by) if republish && item.published
       record_event(item, updated_by)
 
-      @item
+      item
     end
 
     private

@@ -19,6 +19,7 @@ describe Item::RegenerateAllDerivatives do
 
       it 'is successful' do
         expect(result.success?).to be true
+        expect(result.success).to be_an ItemResource
       end
 
       it 'regenerates asset derivatives' do
