@@ -15,24 +15,6 @@ describe CSVImport::Steps::ValidateAssets do
         end
       end
 
-      context 'when thumbnail is found in existing assets' do
-        let(:item) { persist(:item_resource, :with_full_asset) }
-        let(:data) do
-          assets = {
-            arranged: [
-              { filename: 'back.tif', label: 'Back', annotation: ['mostly blank'],
-                path: 'trade_card/original/back.tif', id: 'uuid' }
-            ]
-          }
-          build(:preprocessed_csv_data, assets: assets, thumbnail: 'front.tif')
-        end
-
-        it 'returns success with the original data' do
-          expect(result).to be_success
-          expect(result.value!).to eq(data)
-        end
-      end
-
       context 'when thumbnail is not provided in data' do
         let(:data) { build(:preprocessed_csv_data, :create) }
 
@@ -43,12 +25,12 @@ describe CSVImport::Steps::ValidateAssets do
       end
     end
 
-    context 'when an assets are missing an id and a path' do
+    context 'when assets are missing an id and a path' do
       let(:data) { build(:normalized_csv_data, :create) }
 
       it 'returns a file_not_found failure' do
         expect(result).to be_failure
-        expect(result.failure).to eq(error: :file_not_found, filenames: %w[front.tif back.tif])
+        expect(result.failure).to eq(error: :file_not_found, filenames: 'front.tif and back.tif')
       end
     end
 
@@ -58,6 +40,20 @@ describe CSVImport::Steps::ValidateAssets do
       it 'returns a thumbnail_does_not_exist failure' do
         expect(result).to be_failure
         expect(result.failure).to eq(error: :thumbnail_not_found)
+      end
+    end
+
+    context 'when all assets are not represented' do
+      let(:item) { persist(:item_resource, :with_assets_some_arranged) }
+      let(:data) do
+        build(:preprocessed_csv_data, :update,
+              uuid: item.id.to_s,
+              assets: { arranged: [{ id: item.presenter.arranged_assets.last.id.to_s, filename: 'page2' }]})
+      end
+
+      it 'returns a assets_not_found failure' do
+        expect(result).to be_failure
+        expect(result.failure).to eq(error: :assets_not_found, missing_assets: 'page1')
       end
     end
   end
