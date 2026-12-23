@@ -250,7 +250,7 @@ describe 'Asset Requests' do
       before { delete asset_path(item.asset_ids.first), params: { form: 'delete_asset' } }
 
       it 'displays error' do
-        expect(response.body).to include('Cannot delete thumbnail')
+        expect(response.body).to include('Asset cannot be deleted because it is the selected thumbnail.')
       end
     end
   end

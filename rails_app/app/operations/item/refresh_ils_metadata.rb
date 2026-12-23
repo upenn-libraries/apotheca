@@ -20,9 +20,9 @@ module Item
     # @param resource [ItemResource]
     def validate_bibnumber(resource)
       if resource.descriptive_metadata.bibnumber.blank?
-        Failure error: :no_bib_number
+        Failure(error: :missing_bibnumber)
       else
-        Success resource: resource
+        Success(resource: resource)
       end
     end
 
@@ -30,7 +30,7 @@ module Item
     # @param resource [ItemResource]
     def solr_save(resource)
       persister.save resource: resource
-      Success resource: resource
+      Success(resource: resource)
     rescue StandardError => e
       Failure(error: :error_persisting_to_solr_index, exception: e)
     end

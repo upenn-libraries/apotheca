@@ -3,10 +3,18 @@ en:
     resource:
       failure:
         validation_failed: 'Validation failed.'
+        failed_to_delete_resource: 'Deleting resource failed.'
     asset:
+      failure:
+        resource_not_found: 'Asset not found.'
+        file_characterization_failed: 'Error while running file characterization: %{exception_message}'
+        failed_to_delete_resource: 'Failed to delete Asset.'
       update:
        failure:
          invalid_file_extension: 'File has an invalid extension.'
+      delete:
+        failure:
+          cannot_delete_thumbnail: 'Asset cannot be deleted because it is the selected thumbnail.'
     csv_import:
       process_files:
         failure:
@@ -24,4 +32,7 @@ en:
         missing_publishing_attributes: 'Required publishing attributes missing'
         error_publishing_item: "Request to publishing endpoint failed: %{request_error}"
         error_unpublishing_item: "Request to publishing endpoint failed: %{request_error}"
-
+        failed_to_delete_resource: 'Failed to delete Item.'
+      detach_asset:
+        failure:
+          cannot_delete_thumbnail: 'Asset cannot be detached from Item because it is the selected thumbnail.'
