@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 module CSVImport
+  # Operation to prepare the data for processing by performing expensive file lookups, merging asset data,
+  # normalizing data and performing final validations.
   class PreProcess < Operation
     # @param data [Hash]
     def call(data)
@@ -38,8 +40,9 @@ module CSVImport
       Success(data)
     end
 
-    # @param data [Hash]
     # Fetch metadata from Alma if bibnumber present. Returns error if bibnumber was not found in Alma.
+    #
+    # @param data [Hash]
     def fetch_alma_metadata(data)
       bibnumber = data.dig(:metadata, :bibnumber, 0, :value)
 
