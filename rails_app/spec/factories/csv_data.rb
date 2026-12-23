@@ -97,7 +97,7 @@ FactoryBot.define do
 
       trait :update do
         action { ImportService::Process::UPDATE }
-        uuid { persist(:item_resource).id.to_s }
+        id { persist(:item_resource).id.to_s }
       end
 
       trait :publish do
