@@ -216,7 +216,7 @@ describe CSVImport::Validate do
       context 'when id is provided' do
         let(:data) { build(:normalized_csv_data, :create, id: 'invalid') }
 
-        it 'return failure' do
+        it 'returns failure' do
           expect(result.failure?).to be true
           expect(result.failure[:details]).to contain_exactly('id is an invalid field')
         end
