@@ -2,6 +2,7 @@
 
 describe CSVImport::Steps::DereferenceThumbnail do
   subject(:result) { described_class.new.call(data, item) }
+
   let(:item) { persist(:item_resource, :with_assets_all_arranged) }
 
   context 'when item not provided' do

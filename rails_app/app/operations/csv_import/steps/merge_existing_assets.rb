@@ -15,7 +15,7 @@ module CSVImport
 
         storage = WorkingStorage.find(data.dig(:assets, :storage))
 
-        [:arranged, :unarranged].each do |key|
+        %i[arranged unarranged].each do |key|
           next unless data.dig(:assets, key)
 
           data[:assets][key] = data[:assets][key].map do |update_data|
@@ -58,11 +58,13 @@ module CSVImport
       end
 
       def transcriptions_changed?(update_data, existing_asset)
-        update_data.key?(:transcriptions) && existing_asset.transcriptions.map(&:to_json_export) != update_data[:transcriptions]
+        update_data.key?(:transcriptions) &&
+          existing_asset.transcriptions.map(&:to_json_export) != update_data[:transcriptions]
       end
 
       def file_changed?(update_data, existing_asset, storage)
-        update_data.key?(:path) && existing_asset.technical_metadata.sha256 == storage.checksum_sha256(update_data[:path])
+        update_data.key?(:path) &&
+          existing_asset.technical_metadata.sha256 == storage.checksum_sha256(update_data[:path])
       end
     end
   end

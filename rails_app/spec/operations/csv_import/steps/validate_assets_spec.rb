@@ -48,7 +48,7 @@ describe CSVImport::Steps::ValidateAssets do
       let(:data) do
         build(:preprocessed_csv_data, :update,
               id: item.id.to_s,
-              assets: { arranged: [{ id: item.presenter.arranged_assets.last.id.to_s, filename: 'page2' }]})
+              assets: { arranged: [{ id: item.presenter.arranged_assets.last.id.to_s, filename: 'page2' }] })
       end
 
       it 'returns a assets_not_found failure' do

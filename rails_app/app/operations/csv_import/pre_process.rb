@@ -2,7 +2,6 @@
 
 module CSVImport
   class PreProcess < Operation
-
     # @param data [Hash]
     def call(data)
       item = step fetch_item(data) if identifier?(data)

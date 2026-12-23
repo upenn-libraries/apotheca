@@ -7,19 +7,27 @@ module CSVImport
       include Dry::Monads[:result]
 
       def call(data)
-        [:arranged, :unarranged].each do |key|
+        %i[arranged unarranged].each do |key|
           Array.wrap(data.dig(:assets, key)).each do |asset|
-            if asset.key?(:annotation)
-              asset[:annotations] = asset.delete(:annotation)&.map { |t| { text: t } }
-            end
+            asset[:annotations] = normalized_annotations(asset.delete(:annotation)) if asset.key?(:annotation)
 
             if asset.key?(:transcription)
-              asset[:transcriptions] = asset.delete(:transcription)&.map { |t| { mime_type: 'text/plain', contents: t } }
+              asset[:transcriptions] = normalized_transcriptions(asset.delete(:transcription))
             end
           end
         end
 
         Success(data)
+      end
+
+      private
+
+      def normalized_annotations(annotations)
+        annotations&.map { |t| { text: t } }
+      end
+
+      def normalized_transcriptions(transcriptions)
+        transcriptions&.map { |t| { mime_type: 'text/plain', contents: t } }
       end
     end
   end

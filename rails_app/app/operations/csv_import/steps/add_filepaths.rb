@@ -12,7 +12,7 @@ module CSVImport
 
         return Success(data) if searcher.nil?
 
-        [:arranged, :unarranged].each do |key|
+        %i[arranged unarranged].each do |key|
           Array.wrap(data.dig(:assets, key)).each do |asset|
             next unless asset[:filename]
 
