@@ -21,23 +21,19 @@ module CSVImport
 
       data = step dereference_thumbnail(data, item)
 
-      step validate_assets(data, item) # check that all files needed are present in storage
-
-      # todo: if create, every file must be present
-      # todo: if update and assets are provided, every present asset must be provided
-      # todo: if update, validate thumbnail present in assets or within item (find thumbnail?)
+      step validate_assets(data, item)
     end
 
     # @param data [Hash]
     def fetch_item(data)
-      Item::Find.call(data[:unique_identifier] || data[:uuid])
+      Item::Find.call(data[:unique_identifier] || data[:id])
     end
 
     # @param data [Hash]
     # @param item [ItemResource]
     def add_item_attributes(data, item)
       data[:optimistic_lock_token] = item.optimistic_lock_token
-      data[:uuid] = item.id.to_s if data[:uuid].blank?
+      data[:id] = item.id.to_s if data[:id].blank?
       data.delete(:unique_identifier)
 
       Success(data)
@@ -95,7 +91,7 @@ module CSVImport
     # @param data [Hash]
     # @return [Boolean]
     def identifier?(data)
-      data[:unique_identifier] || data[:uuid]
+      data[:unique_identifier] || data[:id]
     end
   end
 end

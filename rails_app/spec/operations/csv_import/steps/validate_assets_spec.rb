@@ -47,7 +47,7 @@ describe CSVImport::Steps::ValidateAssets do
       let(:item) { persist(:item_resource, :with_assets_some_arranged) }
       let(:data) do
         build(:preprocessed_csv_data, :update,
-              uuid: item.id.to_s,
+              id: item.id.to_s,
               assets: { arranged: [{ id: item.presenter.arranged_assets.last.id.to_s, filename: 'page2' }]})
       end
 

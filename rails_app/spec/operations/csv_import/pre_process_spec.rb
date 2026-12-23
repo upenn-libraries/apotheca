@@ -36,7 +36,7 @@ describe CSVImport::PreProcess do
     context 'when updating' do
       let(:item) { persist(:item_resource, :with_full_asset) }
       let(:data) do
-        build(:normalized_csv_data, :update, unique_identifier: item.unique_identifier, uuid: nil,
+        build(:normalized_csv_data, :update, unique_identifier: item.unique_identifier, id: nil,
                                              assets: {
                                                arranged: [{ filename: 'front.tif', label: 'Updated label',
                                                             annotation: ['Front of Card'] }],
@@ -54,7 +54,7 @@ describe CSVImport::PreProcess do
       end
 
       it 'adds item id to attributes' do
-        expect(result.value!).to include(uuid: item.id.to_s)
+        expect(result.value!).to include(id: item.id.to_s)
       end
 
       it 'removes unique identifier from attributes' do
@@ -83,7 +83,7 @@ describe CSVImport::PreProcess do
 
       context 'with change in OCR attributes' do
         let(:item) { persist(:item_resource, :ocrable) }
-        let(:data) { build(:normalized_csv_data, :update, uuid: item.id, ocr_strategy: 'handwritten') }
+        let(:data) { build(:normalized_csv_data, :update, id: item.id, ocr_strategy: 'handwritten') }
 
         it 'flags asset derivatives for regeneration' do
           expect(result).to be_success

@@ -6,7 +6,7 @@ describe CSVImport::Steps::MergeExistingAssets do
 
     let(:item) { persist(:item_resource, asset_ids: [asset.id]) }
     let(:asset) { persist(:asset_resource, :with_image_file, :with_metadata, :with_transcription) }
-    let(:data) { build(:normalized_csv_data, :update, uuid: item.id, assets: assets_data) }
+    let(:data) { build(:normalized_csv_data, :update, id: item.id, assets: assets_data) }
 
     let(:assets_data) do
       { storage: 'sceti_digitized', arranged: [{ filename: asset.original_filename }] }

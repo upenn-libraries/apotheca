@@ -15,7 +15,7 @@ describe CSVImport::Steps::DereferenceThumbnail do
   end
 
   context 'when thumbnail is not provided' do
-    let(:data) { build(:normalized_csv_data, :update, uuid: item.id.to_s) }
+    let(:data) { build(:normalized_csv_data, :update, id: item.id.to_s) }
 
     it { is_expected.to be_success }
 
@@ -25,7 +25,7 @@ describe CSVImport::Steps::DereferenceThumbnail do
   end
 
   context 'when thumbnail is provided' do
-    let(:data) { build(:normalized_csv_data, :update, uuid: item.id.to_s, thumbnail: 'page2') }
+    let(:data) { build(:normalized_csv_data, :update, id: item.id.to_s, thumbnail: 'page2') }
 
     it { is_expected.to be_success }
 
@@ -36,7 +36,7 @@ describe CSVImport::Steps::DereferenceThumbnail do
   end
 
   context 'when invalid thumbnail is provided' do
-    let(:data) { build(:normalized_csv_data, :update, uuid: item.id.to_s, thumbnail: 'invalid.tif') }
+    let(:data) { build(:normalized_csv_data, :update, id: item.id.to_s, thumbnail: 'invalid.tif') }
 
     it 'returns expected error' do
       expect(result).to be_failure
