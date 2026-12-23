@@ -34,7 +34,7 @@ describe Item::DetachAsset do
         expect(result.failure?).to be true
         expect(result.failure).to include(
           error: :cannot_delete_thumbnail,
-          message: 'Selected thumbnail cannot be detached from Item.'
+          message: 'Asset cannot be detached from Item because it is the selected thumbnail.'
         )
       end
     end

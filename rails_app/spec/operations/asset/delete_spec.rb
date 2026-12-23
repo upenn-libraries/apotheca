@@ -59,7 +59,7 @@ describe Asset::Delete do
         expect(result).to be_failure
         expect(result.failure).to include(
           error: :cannot_delete_thumbnail,
-          message: 'Selected thumbnail cannot be deleted.'
+          message: 'Asset cannot be deleted because it is the selected thumbnail.'
         )
       end
     end

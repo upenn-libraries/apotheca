@@ -14,7 +14,7 @@ en:
          invalid_file_extension: 'File has an invalid extension.'
       delete:
         failure:
-          cannot_delete_thumbnail: 'Selected thumbnail cannot be deleted.'
+          cannot_delete_thumbnail: 'Asset cannot be deleted because it is the selected thumbnail.'
     csv_import:
       process_files:
         failure:
@@ -35,4 +35,4 @@ en:
         failed_to_delete_resource: 'Failed to delete Item.'
       detach_asset:
         failure:
-          cannot_delete_thumbnail: 'Selected thumbnail cannot be detached from Item.'
+          cannot_delete_thumbnail: 'Asset cannot be detached from Item because it is the selected thumbnail.'
