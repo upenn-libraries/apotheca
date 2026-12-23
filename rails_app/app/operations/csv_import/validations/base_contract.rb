@@ -20,7 +20,6 @@ module CSVImport
 
         # Optional top-level fields (if required in certain cases rules must be set)
         optional(:unique_identifier).maybe(:string)
-        optional(:uuid).maybe(:string)
         optional(:human_readable_name).maybe(:string)
         optional(:publish).filled(:bool)
         optional(:internal_notes).maybe(array[:string])
@@ -88,9 +87,9 @@ module CSVImport
         key.failure('is malformed') if bibnumber.present? && !MMSIDValidator::MMS_ID_VALIDITY_REGEX.match?(bibnumber)
       end
 
-      # Find item by unique_identifier or uuid.
+      # Find item by unique_identifier or id.
       #
-      # @param id [String] unique_identifier or uuid
+      # @param id [String] unique_identifier or id
       # @return [ItemResource] if found resource
       # @return [nil] if not found
       def find_item(id)

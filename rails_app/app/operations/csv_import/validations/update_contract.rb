@@ -6,20 +6,21 @@ module CSVImport
     class UpdateContract < BaseContract
       schema(BASE_SCHEMA) do
         required(:action).value(eql: UPDATE)
+        optional(:id).maybe(:string)
       end
 
-      rule(:uuid, :unique_identifier) do
-        uuid = values[:uuid]
+      rule(:id, :unique_identifier) do
+        id = values[:id]
         unique_identifier = values[:unique_identifier]
 
-        if uuid.present? && unique_identifier.present?
-          base.failure('uuid and unique_identifier cannot both be provided')
+        if id.present? && unique_identifier.present?
+          base.failure('id and unique_identifier cannot both be provided')
         elsif unique_identifier.present?
           key(:unique_identifier).failure('is invalid') unless find_item(unique_identifier)
-        elsif uuid.present?
-          key(:uuid).failure('is invalid') unless find_item(uuid)
+        elsif id.present?
+          key(:id).failure('is invalid') unless find_item(id)
         else
-          base.failure('uuid or unique_identifier must be provided')
+          base.failure('id or unique_identifier must be provided')
         end
       end
     end

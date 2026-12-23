@@ -212,6 +212,15 @@ describe CSVImport::Validate do
           )
         end
       end
+
+      context 'when id is provided' do
+        let(:data) { build(:normalized_csv_data, :create, id: 'invalid') }
+
+        it 'return failure' do
+          expect(result.failure?).to be true
+          expect(result.failure[:details]).to contain_exactly('id is an invalid field')
+        end
+      end
     end
 
     context 'when updating item' do
@@ -219,17 +228,17 @@ describe CSVImport::Validate do
         let(:action) { :update }
       end
 
-      context 'when unique_identifier and uuid are provided' do
-        let(:data) { build(:normalized_csv_data, :update, unique_identifier: 'invalid', uuid: '12344') }
+      context 'when unique_identifier and id are provided' do
+        let(:data) { build(:normalized_csv_data, :update, unique_identifier: 'invalid', id: '12344') }
 
         it 'returns failure' do
           expect(result.failure?).to be true
-          expect(result.failure[:details]).to contain_exactly('uuid and unique_identifier cannot both be provided')
+          expect(result.failure[:details]).to contain_exactly('id and unique_identifier cannot both be provided')
         end
       end
 
       context 'when unique_identifier is invalid' do
-        let(:data) { build(:normalized_csv_data, :update, uuid: nil, unique_identifier: 'invalid') }
+        let(:data) { build(:normalized_csv_data, :update, id: nil, unique_identifier: 'invalid') }
 
         it 'returns failure' do
           expect(result.failure?).to be true
@@ -237,21 +246,21 @@ describe CSVImport::Validate do
         end
       end
 
-      context 'when uuid is invalid' do
-        let(:data) { build(:normalized_csv_data, :update, uuid: '12345') }
+      context 'when id is invalid' do
+        let(:data) { build(:normalized_csv_data, :update, id: '12345') }
 
         it 'returns failure' do
           expect(result.failure?).to be true
-          expect(result.failure[:details]).to contain_exactly('uuid is invalid')
+          expect(result.failure[:details]).to contain_exactly('id is invalid')
         end
       end
 
-      context 'when uuid and unique_identifier are missing' do
-        let(:data) { build(:normalized_csv_data, :update, uuid: nil, unique_identifier: nil) }
+      context 'when id and unique_identifier are missing' do
+        let(:data) { build(:normalized_csv_data, :update, id: nil, unique_identifier: nil) }
 
         it 'returns failure' do
           expect(result.failure?).to be true
-          expect(result.failure[:details]).to contain_exactly('uuid or unique_identifier must be provided')
+          expect(result.failure[:details]).to contain_exactly('id or unique_identifier must be provided')
         end
       end
     end
