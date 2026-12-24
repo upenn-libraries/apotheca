@@ -4,16 +4,29 @@ module CSVImport
   # Operation to prepare the data for processing by performing expensive file lookups, merging asset data,
   # normalizing data and performing final validations.
   class PreProcess < Operation
+    operate_on :call, :pre_process_item_data, :pre_process_asset_data
     # @param data [Hash]
     def call(data)
       item = step fetch_item(data) if identifier?(data)
 
-      data = step add_item_attributes(data, item) if item
+      data = step pre_process_item_data(data, item)
+
+      step pre_process_asset_data(data, item)
+    end
+
+    # @param data [Hash]
+    # @param item [ItemResource, nil]
+    def pre_process_item_data(data, item)
+      data = step add_item_attributes(data, item)
 
       alma_metadata = step fetch_alma_metadata(data)
 
-      data = step add_ocr_attributes(data, alma_metadata, item)
+      step add_ocr_attributes(data, alma_metadata, item)
+    end
 
+    # @param data [Hash]
+    # @param item [ItemResource, nil]
+    def pre_process_asset_data(data, item)
       data = step add_filepaths(data)
 
       data = step normalize_asset_attributes(data)
@@ -31,8 +44,10 @@ module CSVImport
     end
 
     # @param data [Hash]
-    # @param item [ItemResource]
+    # @param item [ItemResource, nil]
     def add_item_attributes(data, item)
+      return Success(data) unless item
+
       data[:optimistic_lock_token] = item.optimistic_lock_token
       data[:id] = item.id.to_s if data[:id].blank?
       data.delete(:unique_identifier)
@@ -71,19 +86,19 @@ module CSVImport
     end
 
     # @param data [Hash]
-    # @param item [ItemResource, Nil]
+    # @param item [ItemResource, nil]
     def merge_existing_assets(data, item)
       Steps::MergeExistingAssets.new.call(data, item)
     end
 
     # @param data [Hash]
-    # @param item [ItemResource, Nil]
+    # @param item [ItemResource, nil]
     def dereference_thumbnail(...)
       Steps::DereferenceThumbnail.new.call(...)
     end
 
     # @param data [Hash]
-    # @param item [ItemResource, Nil]
+    # @param item [ItemResource, nil]
     def validate_assets(data, item)
       Steps::ValidateAssets.new.call(data, item)
     end

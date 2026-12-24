@@ -50,6 +50,12 @@ class ItemPresenter < BasePresenter
     arranged_assets.select(&:image?).all?(&:iiif_image)
   end
 
+  # @param filename [String]
+  # @return [AssetResource, nil]
+  def find_asset(filename)
+    assets.find { |f| f[:original_filename] == filename }
+  end
+
   # @return [Array<AssetResource>]
   def unarranged_assets
     @unarranged_assets ||= assets.reject { |a| structural_metadata.arranged_asset_ids.include?(a.id) }

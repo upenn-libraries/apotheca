@@ -49,7 +49,8 @@ module CSVImport
       def missing_assets(data, item)
         return false if item.blank? || data.dig(:assets, :arranged).blank?
 
-        filenames = Array.wrap(data.dig(:assets, :arranged)).pluck(:filename) + Array.wrap(data.dig(:assets, :unarranged)).pluck(:filename)
+        filenames = Array.wrap(data.dig(:assets, :arranged)).pluck(:filename) +
+                    Array.wrap(data.dig(:assets, :unarranged)).pluck(:filename)
 
         item.presenter.assets.map(&:original_filename) - filenames
       end

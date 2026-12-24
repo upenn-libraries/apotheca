@@ -7,6 +7,20 @@ RSpec.describe ItemPresenter do
 
   let(:item_resource) { persist(:item_resource) }
 
+  describe '#find_asset' do
+    let(:item_resource) { persist(:item_resource, :with_assets_some_arranged) }
+    let(:ils_metadata) { nil }
+
+    it 'returns the asset when found' do
+      asset = presenter.assets.first
+      expect(presenter.find_asset(asset.original_filename)).to eq asset
+    end
+
+    it 'returns nil when asset not found' do
+      expect(presenter.find_asset('invalid_filename')).to be_nil
+    end
+  end
+
   describe '#arranged_assets' do
     let(:item_resource) { persist(:item_resource, :with_assets_some_arranged) }
     let(:ils_metadata) { nil }
