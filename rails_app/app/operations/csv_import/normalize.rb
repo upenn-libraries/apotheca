@@ -29,7 +29,7 @@ module CSVImport
     # @param data [Hash]
     # @return [Hash]
     def normalize_assets(data)
-      assets = data.fetch(:assets, [])
+      assets = data.fetch(:assets, {})
 
       return Success(data) if assets.blank?
       return Failure(error: :invalid_asset_structure) if invalid_asset_structure?(assets)

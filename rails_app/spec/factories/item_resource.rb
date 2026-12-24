@@ -141,8 +141,7 @@ FactoryBot.define do
       structural_metadata { { arranged_asset_ids: [asset1.id, asset2.id] } }
     end
 
-    # Item with two arranged Asset containing metadata and a preservation file.
-    trait :with_full_assets_all_arranged do
+    trait :with_full_assets do
       transient do
         asset1 { persist(:asset_resource, :with_image_file, :with_derivatives, :with_metadata) }
         asset2 do
@@ -150,9 +149,21 @@ FactoryBot.define do
                   original_filename: 'back.tif', preservation_file: 'trade_card/original/back.tif')
         end
       end
+    end
+
+    # Item with one arranged and on unarranged asset. Assets include metadata and a preservation file.
+    trait :with_full_assets_some_arranged do
+      with_full_assets
 
       asset_ids { [asset1.id, asset2.id] }
       thumbnail_asset_id { asset1.id }
+
+      structural_metadata { { arranged_asset_ids: [asset1.id] } }
+    end
+
+    # Item with two arranged asset. Assets include metadata and a preservation file.
+    trait :with_full_assets_all_arranged do
+      with_full_assets_some_arranged
 
       structural_metadata { { arranged_asset_ids: [asset1.id, asset2.id] } }
     end

@@ -31,6 +31,11 @@ en:
           duplicate_files_found: '%{exception_message}'
           file_not_found: 'Files in storage missing for %{filenames}.'
           assets_not_found: 'All assets must be represented when updating assets. The following assets are missing %{missing_assets}.'
+      process:
+        failure:
+          publishing_error: 'Item was successfully created/updated. Please retry publishing.'
+          error_creating_asset: 'Error while creating an asset for %{filename}.'
+          failure_updating_assets: 'All changes were applied except the updates to some asset(s). These issues must be fixed manually.'
     item:
       failure:
         resource_not_found: 'Item not found.'
